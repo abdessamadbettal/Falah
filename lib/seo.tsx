@@ -63,7 +63,7 @@ export function pageMeta(
       siteName: "Falah.io",
       type: "website",
       locale: OG_LOCALES[locale],
-      alternateLocale: locales.filter((l) => l !== locale).map((l) => OG_LOCALES[l]),
+      alternateLocale: cluster.filter((l) => l !== locale).map((l) => OG_LOCALES[l]),
       images: [{ url: `${SITE_URL}/og.png`, width: 1200, height: 630, alt: "Falah.io — Open-source Islamic Tools" }],
     },
     twitter: {

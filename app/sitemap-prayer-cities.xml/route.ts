@@ -5,12 +5,9 @@ import { urlsetXml, xmlResponse } from "@/lib/sitemap";
 
 export const dynamic = "force-static";
 
-/** The indexed cities only — ~1,600 of the ~7,700 places with a timetable,
- * so ~8,000 URLs across the five locales. The rest render with `noindex` and
- * stay out of here; see `indexedCities` in lib/places.ts for the cut.
- *
- * Comfortably inside the 50,000-URL and 50 MB limits a single sitemap is
- * allowed, so it stays one file. */
+/** The indexed cities only, each in the languages its people search in —
+ * ~900 of the ~7,700 places, ~1,100 URLs. The rest render with `noindex` and
+ * stay out of here; lib/place-index.ts holds the policy. */
 export async function GET() {
   return xmlResponse(urlsetXml(cityPaths(await places()), PLACES_REVISION));
 }

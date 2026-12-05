@@ -1,7 +1,5 @@
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { LocaleProvider } from "@/components/locale";
-import { PwaRegistration } from "@/components/pwa-registration";
-import { PwaUpdatePrompt } from "@/components/pwa-update-prompt";
 import { fontVariables } from "@/lib/fonts";
 import { dirFor, getDict, type Locale } from "@/lib/i18n";
 import { GA_ID } from "@/lib/site";
@@ -41,10 +39,7 @@ export function RootShell({
         >
           {getDict(locale).common.skipToContent}
         </a>
-        <PwaRegistration>
-          <PwaUpdatePrompt />
-          <LocaleProvider locale={locale}>{children}</LocaleProvider>
-        </PwaRegistration>
+        <LocaleProvider locale={locale}>{children}</LocaleProvider>
       </body>
       {GA_ID ? <GoogleAnalytics gaId={GA_ID} /> : null}
     </html>

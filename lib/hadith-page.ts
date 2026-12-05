@@ -362,11 +362,11 @@ const COLLECTION_PRIORITY: Record<string, number> = {
   muwatta: 0.7,
 };
 
-/** Every hadith URL the site publishes, for the sitemap.
+/** Every indexed hadith URL, for the sitemap.
  *
- * A kitab is the unit people land on from search ("book of belief bukhari"),
- * so it outranks the overflow parts, which exist to keep a 525-hadith kitab
- * from being one megabyte of HTML and are only ever reached from part 1. */
+ * A kitab is the unit people land on from search ("book of belief bukhari").
+ * Its overflow parts exist only to keep a 525-hadith kitab from being one
+ * megabyte of HTML; they are reached from part 1 and are not indexed. */
 export async function hadithPaths(): Promise<SitemapEntry[]> {
   const freq = "yearly" as const;
   const paths: SitemapEntry[] = [
@@ -388,14 +388,8 @@ export async function hadithPaths(): Promise<SitemapEntry[]> {
         locales: HADITH_TEXT_LOCALES,
       });
     }
-    for (const { unit, part } of await partsOf(c)) {
-      paths.push({
-        path: partPath(c.slug, unit, part),
-        priority: 0.4,
-        changeFrequency: freq,
-        locales: HADITH_TEXT_LOCALES,
-      });
-    }
+    // Parts 2..N of a long kitab are pagination, not a topic anyone
+    // searches for: noindex (see the part route) and so not listed here.
   }
   return paths;
 }

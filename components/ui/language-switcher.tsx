@@ -67,9 +67,9 @@ export function LanguageSwitcher({ up }: { up?: boolean }) {
               lang={other}
               onClick={() => {
                 setOpen(false);
-                try {
-                  localStorage.setItem("locale", other);
-                } catch { }
+                // Read by the "/" redirect in vercel.json, so a returning
+                // visitor lands straight in the language they picked.
+                document.cookie = `locale=${other}; path=/; max-age=31536000; samesite=lax`;
               }}
               className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm transition-colors ${other === locale
                 ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400"

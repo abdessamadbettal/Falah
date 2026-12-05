@@ -45,7 +45,6 @@ next-env.d.ts
 
 certificates
 
-public/sw.js
 tasks.md
 # Quran editions cached for the prerendered /quran routes (npm run prebuild)
 /.quran-cache/

@@ -25,7 +25,10 @@ export function ToolJsonLd({ locale, toolKey }: { locale: Locale; toolKey: ToolK
 
 export function homeMetadata(locale: Locale): Metadata {
   const d = getDict(locale);
-  return pageMeta(locale, "", d.meta.siteTitle, d.meta.siteDescription);
+  const meta = pageMeta(locale, "", d.meta.homeTitle, d.meta.siteDescription);
+  // `absolute`: the home title already ends in the brand, so the layout's
+  // "%s — Falah.io" template must not be applied a second time.
+  return { ...meta, title: { absolute: d.meta.homeTitle } };
 }
 
 export function HomeJsonLd({ locale }: { locale: Locale }) {

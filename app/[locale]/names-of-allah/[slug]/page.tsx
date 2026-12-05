@@ -10,7 +10,7 @@ import {
   NearbyNames,
 } from "@/components/names-browse";
 import { goldCls, lineCls, mutedCls, StarField, ToolShell } from "@/components/ui";
-import { getNameArticle } from "@/lib/articles";
+import { getNameArticle, nameRobots } from "@/lib/articles";
 import { getDict, locales, type Locale } from "@/lib/i18n";
 import { NAMES_OF_ALLAH } from "@/lib/names";
 import {
@@ -44,6 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     p.metaTitle(word, meaning),
     p.metaDescription(word, name.arabic, meaning),
     p.keywords(word, name.arabic),
+    nameRobots(locale, name.slug),
   );
 }
 
