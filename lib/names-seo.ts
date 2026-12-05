@@ -8,17 +8,15 @@
  * hub cannot rank for on its own, because a page that says a little about
  * ninety-nine things says enough about none of them. */
 
-import { bareArabic } from "./arabic";
-import { getDict, localePath, type Locale } from "./i18n";
+import { getDict, type Locale } from "./i18n";
+
+export { NAMES_PATH, nameMeaning, namePath, nameTitleWord } from "./name-paths";
 import { NAMES_OF_ALLAH, type DivineName } from "./names";
 import REFS from "./name-refs.json";
-import { TOOL_PATHS } from "./seo";
-import { SITE_URL } from "./site";
+import { NAMES_PATH, nameMeaning, namePath, nameTitleWord } from "./name-paths";
+import { pageUrl, SITE_URL } from "./site";
 import type { SitemapEntry } from "./sitemap";
 
-export const NAMES_PATH = TOOL_PATHS.names;
-
-export const namePath = (slug: string) => `${NAMES_PATH}/${slug}`;
 
 /** Bump when the name content or the page template actually changes — not on
  * every deploy. Same reasoning as CONTENT_REVISION in lib/sitemap.ts. */
@@ -40,26 +38,6 @@ export function nameIndex(name: DivineName): number {
 export function nameRefs(slug: string): [number, number][] {
   const refs = (REFS as Record<string, number[][]>)[slug] ?? [];
   return refs.map(([surah, ayah]) => [surah, ayah]);
-}
-
-/** The name in the reader's own script: "Ar-Rahman" / "الرَّحْمَنُ".
- *
- * An Arabic page headed "Ar-Rahman" in Latin letters is both ugly and
- * unsearchable — Arabic readers type الرحمن, not the transliteration. */
-export function nameTitleWord(locale: Locale, name: DivineName): string {
-  // Undecorated on Arabic pages: nobody types الْفَتَّاحُ into a search box —
-  // they type الفتاح — and the harakat belong on the ornamental display of
-  // the name, not in a <title>.
-  return locale === "ar" ? bareArabic(name.arabic) : name.transliteration;
-}
-
-/** The short gloss in the reader's language. */
-export function nameMeaning(locale: Locale, name: DivineName): string {
-  if (locale === "ar") return name.meaningAr;
-  if (locale === "fr") return name.meaningFr;
-  if (locale === "id") return name.meaningId;
-  if (locale === "es") return name.meaningEs;
-  return name.meaning;
 }
 
 /** `localesOf` gives the locales each name is indexed in — `nameLocales`
@@ -113,9 +91,6 @@ const NOTABLE = new Set([
 
 // -------------------------------------------------------- structured data
 
-/** trailingSlash is on, so the canonical form carries the slash. Structured
- * data must point at the same URL <link rel="canonical"> does. */
-const abs = (locale: Locale, path: string) => `${SITE_URL}${localePath(locale, path)}/`;
 
 type Crumb = { name: string; path: string };
 
@@ -132,7 +107,7 @@ function breadcrumbs(locale: Locale, trail: Crumb[]) {
       "@type": "ListItem",
       position: i + 1,
       name: c.name,
-      item: abs(locale, c.path),
+      item: pageUrl(locale, c.path),
     })),
   };
 }
@@ -170,7 +145,7 @@ export function nameJsonLd({
   faq: { q: string; a: string }[];
 }) {
   const d = getDict(locale);
-  const url = abs(locale, path);
+  const url = pageUrl(locale, path);
   const word = nameTitleWord(locale, name);
   return {
     "@context": "https://schema.org",
@@ -196,7 +171,7 @@ export function nameJsonLd({
         inDefinedTermSet: {
           "@type": "DefinedTermSet",
           name: d.tools.names.title,
-          url: abs(locale, NAMES_PATH),
+          url: pageUrl(locale, NAMES_PATH),
         },
         url,
       },
@@ -210,7 +185,7 @@ export function nameJsonLd({
 export function namesHubJsonLd(locale: Locale) {
   const d = getDict(locale);
   const t = d.tools.names;
-  const url = abs(locale, NAMES_PATH);
+  const url = pageUrl(locale, NAMES_PATH);
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -226,7 +201,7 @@ export function namesHubJsonLd(locale: Locale) {
           termCode: String(i + 1),
           name: nameTitleWord(locale, n),
           description: nameMeaning(locale, n),
-          url: abs(locale, namePath(n.slug)),
+          url: pageUrl(locale, namePath(n.slug)),
         })),
       },
       faqEntity(t.faq),

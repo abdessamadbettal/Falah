@@ -8,8 +8,9 @@ import { Faq } from "@/components/faq";
 import { useDict, useLocale } from "@/components/locale";
 import { ToolShell, btnGhost, cardCls, mutedCls, useMounted } from "@/components/ui";
 import { formatGregorian, ramadanStatus } from "@/lib/hijri";
-import { localePath } from "@/lib/i18n";
-import { JsonLd, TOOL_PATHS, faqJsonLd } from "@/lib/seo";
+import { localePath } from "@/lib/locales";
+import { faqJsonLd, JsonLd } from "@/lib/json-ld";
+import { TOOL_PATHS } from "@/lib/tools";
 
 function segments(ms: number) {
   const s = Math.max(0, Math.floor(ms / 1000));

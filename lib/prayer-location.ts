@@ -1,23 +1,40 @@
 import type { Place } from "@/components/city-search";
-import type { MethodKey } from "@/lib/prayer-calc";
+import {
+  isAsrRule,
+  isMethodKey,
+  type PrayerSettings,
+  settingsForCountry,
+} from "@/lib/prayer-calc";
 
 /** The persisted choice of the /prayer-times tool: enough to rebuild the
- * whole page — city, coordinates, calculation method — from one string. */
+ * whole page — city, coordinates, method and Asr rule — from one string. */
 export type SavedPrayerPlace = {
   place: Place;
-  method: MethodKey;
+  settings: PrayerSettings;
   savedAt: number;
 };
 
 const KEY = "falah:prayer-place";
 
+/** Validates everything it reads: storage outlives deploys, so a payload
+ * written by an older version (a bare `method`, a method since renamed) must
+ * fall back to the country's defaults rather than crash the page. */
 function parse(raw: string | null): SavedPrayerPlace | null {
   if (!raw) return null;
   try {
-    const parsed = JSON.parse(raw) as SavedPrayerPlace;
-    const p = parsed?.place;
-    if (!p || typeof p.lat !== "number" || typeof p.lng !== "number") return null;
-    return parsed;
+    const parsed = JSON.parse(raw);
+    const place = parsed?.place as Place | undefined;
+    if (!place || typeof place.lat !== "number" || typeof place.lng !== "number") return null;
+    const fallback = settingsForCountry(place.code);
+    const stored = parsed.settings ?? { method: parsed.method };
+    return {
+      place,
+      settings: {
+        method: isMethodKey(stored?.method) ? stored.method : fallback.method,
+        asr: isAsrRule(stored?.asr) ? stored.asr : fallback.asr,
+      },
+      savedAt: typeof parsed.savedAt === "number" ? parsed.savedAt : Date.now(),
+    };
   } catch {
     return null;
   }
@@ -69,11 +86,11 @@ export function subscribeSavedPlace(listener: () => void) {
   };
 }
 
-/** Persist the active place so the next visit restores it without GPS, IP
- * detection or a network — including fully offline. */
-export function savePlace(place: Place, method: MethodKey): void {
+/** Persist the active place so the next visit restores it without GPS or IP
+ * detection. */
+export function savePlace(place: Place, settings: PrayerSettings): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ place, method, savedAt: Date.now() }));
+    localStorage.setItem(KEY, JSON.stringify({ place, settings, savedAt: Date.now() }));
   } catch {
     // storage unavailable — today's non-persisted behavior is the fallback
   }

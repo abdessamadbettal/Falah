@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { getDict, localePath, locales, type Dict, type Locale } from "./i18n";
-import { GITHUB_URL, SITE_URL } from "./site";
+import { getDict, locales, type Dict, type Locale } from "./i18n";
+import { GITHUB_URL, pageUrl, SITE_URL } from "./site";
+import { ABOUT_PATH, TOOL_PATHS, type ToolKey } from "./tools";
+
+export { faqJsonLd, JsonLd } from "./json-ld";
+export { ABOUT_PATH, TOOL_CATEGORIES, TOOL_PATHS, type ToolKey } from "./tools";
 
 const OG_LOCALES: Record<Locale, string> = {
   en: "en_US",
@@ -43,9 +47,9 @@ export function pageMeta(
 ): Metadata {
   const cluster = opts.locales ?? locales;
   const languages = Object.fromEntries(
-    cluster.map((l) => [l, `${SITE_URL}${localePath(l, path)}`]),
+    cluster.map((l) => [l, pageUrl(l, path)]),
   ) as Record<string, string>;
-  languages["x-default"] = `${SITE_URL}${localePath("en", path)}`;
+  languages["x-default"] = pageUrl("en", path);
 
   return {
     title,
@@ -53,13 +57,13 @@ export function pageMeta(
     ...(keywords?.length ? { keywords } : {}),
     ...(opts.index === false ? { robots: { index: false, follow: true } } : {}),
     alternates: {
-      canonical: `${SITE_URL}${localePath(locale, path)}`,
+      canonical: pageUrl(locale, path),
       languages,
     },
     openGraph: {
       title,
       description,
-      url: `${SITE_URL}${localePath(locale, path)}`,
+      url: pageUrl(locale, path),
       siteName: "Falah.io",
       type: "website",
       locale: OG_LOCALES[locale],
@@ -112,10 +116,6 @@ export const siteViewport: Viewport = {
   ],
 };
 
-/** Absolute URL in its canonical form. trailingSlash is on, so that form
- * carries the slash — a JSON-LD url without it is a 308 that Google crawls,
- * and Search Console then reports as a redirect, on every page. */
-const abs = (locale: Locale, path = "") => `${SITE_URL}${localePath(locale, path)}/`;
 
 const APP_BASE = {
   "@type": "WebApplication",
@@ -129,7 +129,7 @@ const APP_BASE = {
 
 export function toolJsonLd(locale: Locale, path: string, name: string, description: string) {
   const d = getDict(locale);
-  const home = abs(locale);
+  const home = pageUrl(locale);
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -137,7 +137,7 @@ export function toolJsonLd(locale: Locale, path: string, name: string, descripti
         ...APP_BASE,
         name,
         description,
-        url: abs(locale, path),
+        url: pageUrl(locale, path),
         inLanguage: locale,
         isPartOf: { "@type": "WebSite", name: "Falah.io", url: SITE_URL },
       },
@@ -146,83 +146,17 @@ export function toolJsonLd(locale: Locale, path: string, name: string, descripti
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Falah.io", item: home },
           { "@type": "ListItem", position: 2, name: d.common.nav.toolkit, item: `${home}#toolkit` },
-          { "@type": "ListItem", position: 3, name, item: abs(locale, path) },
+          { "@type": "ListItem", position: 3, name, item: pageUrl(locale, path) },
         ],
       },
     ],
   };
 }
 
-/** Every tool the site ships, keyed exactly like `Dict["tools"]` and
- * `Dict["home"]["toolCards"]`. Because the map is `Record<ToolKey, string>`,
- * adding a tool to the dictionaries without registering its path here (or
- * vice versa) is a compile error, not a runtime surprise. */
-export type ToolKey = keyof Dict["tools"];
-
-export const TOOL_PATHS: Record<ToolKey, string> = {
-  prayer: "/prayer-times",
-  calendar: "/hijri-calendar",
-  ramadan: "/ramadan-countdown",
-  converter: "/date-converter",
-  qibla: "/qibla",
-  mosque: "/mosque-finder",
-  quran: "/quran",
-  tafseer: "/tafseer",
-  ayahFinder: "/ayah-finder",
-  hadith: "/hadith",
-  names: "/names-of-allah",
-  hisnul: "/hisnul-muslim",
-  zakat: "/zakat",
-  inheritance: "/inheritance",
-  age: "/hijri-age",
-  cards: "/quran-cards",
-  stamp: "/date-stamp",
-  khatam: "/quran-planner",
-  tasbeeh: "/tasbeeh",
-  umrah: "/umrah",
-};
-
-/** The 20 tools grouped into the 5 categories used across the site — the home
- * directory and the footer both read from this one source. Group order matches
- * d.home.categories, so index i lines up with categories[i]. */
-export const TOOL_CATEGORIES: { key: ToolKey; icon: string }[][] = [
-  [
-    { key: "prayer", icon: "ph:mosque" },
-    { key: "calendar", icon: "ph:calendar-dots" },
-    { key: "ramadan", icon: "ph:moon-stars" },
-    { key: "converter", icon: "ph:arrows-left-right" },
-    { key: "tasbeeh", icon: "ph:fingerprint" },
-  ],
-  [
-    { key: "qibla", icon: "ph:compass" },
-    { key: "mosque", icon: "ph:map-pin-area" },
-  ],
-  [
-    { key: "quran", icon: "ph:book-open-text" },
-    { key: "tafseer", icon: "ph:scroll" },
-    { key: "ayahFinder", icon: "ph:microphone" },
-    { key: "hadith", icon: "ph:book-bookmark" },
-    { key: "names", icon: "ph:sparkle" },
-    { key: "hisnul", icon: "ph:hands-praying" },
-    { key: "khatam", icon: "ph:calendar-check" },
-    { key: "umrah", icon: "ph:cube" },
-  ],
-  [
-    { key: "zakat", icon: "ph:coins" },
-    { key: "inheritance", icon: "ph:tree-structure" },
-    { key: "age", icon: "ph:hourglass-medium" },
-  ],
-  [
-    { key: "cards", icon: "ph:paint-brush" },
-    { key: "stamp", icon: "ph:stamp" },
-  ],
-];
-
-export const ABOUT_PATH = "/about";
 
 export function aboutJsonLd(locale: Locale) {
   const d = getDict(locale);
-  const home = abs(locale);
+  const home = pageUrl(locale);
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -230,7 +164,7 @@ export function aboutJsonLd(locale: Locale) {
         "@type": "AboutPage",
         name: d.about.meta.title,
         description: d.about.meta.description,
-        url: abs(locale, ABOUT_PATH),
+        url: pageUrl(locale, ABOUT_PATH),
         inLanguage: locale,
         isPartOf: { "@type": "WebSite", name: "Falah.io", url: SITE_URL },
       },
@@ -238,7 +172,7 @@ export function aboutJsonLd(locale: Locale) {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Falah.io", item: home },
-          { "@type": "ListItem", position: 2, name: d.common.nav.about, item: abs(locale, ABOUT_PATH) },
+          { "@type": "ListItem", position: 2, name: d.common.nav.about, item: pageUrl(locale, ABOUT_PATH) },
         ],
       },
     ],
@@ -264,7 +198,7 @@ export function homeJsonLd(locale: Locale) {
         ...APP_BASE,
         name: d.meta.siteTitle,
         description: d.meta.siteDescription,
-        url: abs(locale),
+        url: pageUrl(locale),
         inLanguage: locale,
         featureList: Object.values(cards).map((c) => c.name),
       },
@@ -277,7 +211,7 @@ export function homeJsonLd(locale: Locale) {
           position: i + 1,
           name: cards[key].name,
           description: cards[key].description,
-          url: abs(locale, TOOL_PATHS[key]),
+          url: pageUrl(locale, TOOL_PATHS[key]),
         })),
       },
       {
@@ -292,25 +226,3 @@ export function homeJsonLd(locale: Locale) {
   };
 }
 
-/** Build FAQPage structured data from a list of Q&A pairs — feed it the same
- * array the visible <Faq> renders so the two never drift. */
-export function faqJsonLd(items: { q: string; a: string }[]) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: items.map((f) => ({
-      "@type": "Question",
-      name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
-    })),
-  };
-}
-
-export function JsonLd({ data }: { data: object }) {
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
-    />
-  );
-}

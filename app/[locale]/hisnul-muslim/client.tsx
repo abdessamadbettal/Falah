@@ -13,7 +13,7 @@ import {
   mutedCls,
 } from "@/components/ui";
 import { type HisnChapter, type HisnDua, fetchHisnChapter, fetchHisnChapters } from "@/lib/hisn";
-import { JsonLd, faqJsonLd } from "@/lib/seo";
+import { faqJsonLd, JsonLd } from "@/lib/json-ld";
 
 export default function HisnulMuslimClient() {
   const d = useDict();

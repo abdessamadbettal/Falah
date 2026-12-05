@@ -9,7 +9,7 @@
  * `import` of a path helper would otherwise drag `node:fs` into the browser
  * bundle. Everything here is a pure string function. */
 
-import { TOOL_PATHS } from "./seo";
+import { TOOL_PATHS } from "./tools";
 
 export const PRAYER_PATH = TOOL_PATHS.prayer;
 

@@ -6,7 +6,42 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed — Islamic accuracy
+
+- **Asr (madhab):** every timetable used the Shafi'i Asr, 45–70 minutes early
+  for Hanafi users. Asr is now a setting, Hanafi by default in Pakistan, India,
+  Bangladesh, Afghanistan and Central Asia
+- **Calculation methods:** added Morocco (Habous, Fajr 19°/Isha 17°) and
+  Tehran; Indonesia now defaults to the Kemenag 20°/18° angles, the UK to the
+  Moonsighting Committee, and Egypt's authority covers Sudan, Libya, Syria,
+  Lebanon and Iraq
+- **Inheritance:** the 'Umariyyatan (spouse + father + mother) now give the
+  mother a third of the remainder, and full sisters inherit the remainder
+  alongside daughters ('asaba ma'a al-ghayr) instead of it returning by radd
+- **White Days:** 13 Dhu al-Hijjah, a day of Tashriq on which fasting is
+  forbidden, is no longer marked or exported as a recommended fast
+
+### Changed
+
+- Search: only pages with real search demand are offered for indexing — place
+  pages in countries with a Muslim majority or community and in the languages
+  spoken there, name pages where an article exists, no hadith pagination.
+  Sitemaps went from ~13,250 to ~3,550 URLs. See `lib/place-index.ts`
+- Each visitor now downloads only their own language: initial JavaScript per
+  page fell from ~354 KB to ~234 KB gzipped
+- Every animation honours the OS "reduce motion" setting
+- "/" and legacy URLs redirect on the server (`vercel.json`); `/llms.txt` is
+  generated from the tool registry
+- Keyword-first home page titles in every language
+
+### Removed
+
+- The offline service worker and install prompt (Serwist). `public/sw.js` now
+  unregisters any worker a returning visitor still has
+
 ### Added
+
+- Tests (`npm test`) for fara'id, prayer-time defaults and Hijri rules, run in CI
 
 - Arabic (RTL) localization with English served unprefixed at the site root
 - 20 client-side tools: prayer times, Hijri calendar, Ramadan countdown, date

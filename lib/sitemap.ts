@@ -5,10 +5,10 @@
  * list /en/quran/… — it would need to be hand-submitted in Search Console to
  * be read at all. Root-level files have no such restriction. */
 
-import { localePath, locales, type Locale } from "./i18n";
+import { locales, type Locale } from "./i18n";
 import { NAMES_REVISION } from "./names-seo";
 import { PLACES_REVISION } from "./prayer-paths";
-import { SITE_URL } from "./site";
+import { pageUrl, SITE_URL } from "./site";
 
 export type ChangeFreq = "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
 
@@ -47,9 +47,6 @@ export const SITEMAPS: { path: string; lastmod: string }[] = [
   { path: "/sitemap-hadith.xml", lastmod: CONTENT_REVISION },
 ];
 
-/** trailingSlash is on, so the canonical form carries the slash. A sitemap
- * listing the unslashed form would send Google through a 308 on every URL. */
-const abs = (locale: Locale, path: string) => `${SITE_URL}${localePath(locale, path)}/`;
 
 const esc = (s: string) =>
   s
@@ -65,12 +62,12 @@ export function urlsetXml(entries: SitemapEntry[], lastmod: string): string {
   const body = entries
     .flatMap(({ path, priority, changeFrequency = "monthly", locales: cluster = locales }) => {
       const alternates = [
-        ...cluster.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${esc(abs(l, path))}"/>`),
-        `<xhtml:link rel="alternate" hreflang="x-default" href="${esc(abs("en", path))}"/>`,
+        ...cluster.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${esc(pageUrl(l, path))}"/>`),
+        `<xhtml:link rel="alternate" hreflang="x-default" href="${esc(pageUrl("en", path))}"/>`,
       ].join("");
       return cluster.map(
         (locale) =>
-          `<url><loc>${esc(abs(locale, path))}</loc>${alternates}` +
+          `<url><loc>${esc(pageUrl(locale, path))}</loc>${alternates}` +
           `<lastmod>${lastmod}</lastmod><changefreq>${changeFrequency}</changefreq>` +
           `<priority>${priority}</priority></url>`,
       );

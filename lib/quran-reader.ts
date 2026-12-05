@@ -3,9 +3,9 @@
  * Kept separate from `quran-build.ts` (which touches node:fs) so the reader
  * can import these without dragging server-only code into the bundle. */
 
-import { localePath, type Locale } from "./i18n";
+import { localePath, type Locale } from "./locales";
 import { SURAHS, TOTAL_HIZB, TOTAL_JUZ, TOTAL_PAGES, TOTAL_SURAHS } from "./quran-meta";
-import { hizbPath, juzPath, mushafPath, surahPath } from "./quran-seo";
+import { hizbPath, juzPath, mushafPath, surahPath } from "./quran-paths";
 
 /** The four ways the mushaf is conventionally divided — and the four route
  * families. Every one of them is a real URL. */

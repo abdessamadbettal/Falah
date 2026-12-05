@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
 import { useDict, useLocale } from "@/components/locale";
-import { localePath, locales } from "@/lib/i18n";
+import { localePath, locales } from "@/lib/locales";
 import { lineCls, mutedCls } from "./styles";
 
 const LANG_NATIVE: Record<string, string> = {

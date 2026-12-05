@@ -13,7 +13,7 @@
  * in the languages they search in, is worth more than ten thousand that
  * nobody asked for. Grow this list only when Search Console shows demand. */
 
-import type { Locale } from "./i18n";
+import type { Locale } from "./locales";
 
 /** Countries where people search for prayer times: OIC members, plus
  * countries with a large Muslim minority or diaspora. ISO 3166-1 alpha-2. */

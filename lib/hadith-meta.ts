@@ -182,10 +182,8 @@ export const COLLECTIONS: CollectionMeta[] = [
 export const SIX_BOOKS = ["bukhari", "muslim", "abudawud", "tirmidhi", "nasai", "ibnmajah"];
 
 const BY_SLUG = new Map(COLLECTIONS.map((c) => [c.slug, c]));
-const BY_KEY = new Map(COLLECTIONS.map((c) => [c.key, c]));
 
 export const collectionBySlug = (slug: string) => BY_SLUG.get(slug);
-export const collectionByKey = (key: string) => BY_KEY.get(key);
 
 export const isSixBook = (c: CollectionMeta) => SIX_BOOKS.includes(c.key);
 

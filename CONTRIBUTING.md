@@ -4,7 +4,7 @@ Thank you for helping build Falah.io! Every contribution — code, translation, 
 
 ## Local setup
 
-- **Node.js 20+** and **npm** (pnpm and yarn work too).
+- **Node.js 22+** and **npm** (pnpm and yarn work too).
 
 ```bash
 git clone https://github.com/abdessamadbettal/falah.git
@@ -42,9 +42,12 @@ Run the same checks CI runs:
 
 ```bash
 npm run lint
-npx tsc --noEmit
+npm run typecheck
+npm test           # fara'id and prayer-time rules, with known answers
 npm run build
 ```
+
+Changing an Islamic rule (a prayer method, a share, a date)? Add a test case in `tests/` with a known answer from a published timetable or a classical text, and cite the source in your PR.
 
 Keep each PR focused on one tool or one concern, and use conventional commit messages (`feat:`, `fix:`, `docs:`, …).
 

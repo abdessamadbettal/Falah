@@ -14,18 +14,13 @@
  * and stay out of the sitemap. */
 
 import { bareArabic } from "./arabic";
-import { getDict, localePath, type Locale } from "./i18n";
+import { getDict, type Locale } from "./i18n";
 import { JUZ, SURAHS, type SurahMeta, TOTAL_PAGES } from "./quran-meta";
-import { TOOL_PATHS } from "./seo";
-import { SITE_URL } from "./site";
+import { juzPath, QURAN_PATH, surahPath } from "./quran-paths";
+import { pageUrl, SITE_URL } from "./site";
 import type { SitemapEntry } from "./sitemap";
 
-export const QURAN_PATH = TOOL_PATHS.quran;
-
-export const surahPath = (slug: string) => `${QURAN_PATH}/surah/${slug}`;
-export const juzPath = (n: number) => `${QURAN_PATH}/juz/${n}`;
-export const hizbPath = (n: number) => `${QURAN_PATH}/hizb/${n}`;
-export const mushafPath = (n: number) => `${QURAN_PATH}/page/${n}`;
+export { hizbPath, juzPath, mushafPath, QURAN_PATH, surahPath } from "./quran-paths";
 
 /** The surahs people actually search for by name, rather than reaching by
  * reading order: the Friday and nightly sunnahs (Al-Kahf, Al-Mulk, As-Sajdah,
@@ -151,9 +146,6 @@ const BOOK_NAME: Record<Locale, string> = {
   es: "El Sagrado Corán",
 };
 
-/** trailingSlash is on, so the canonical form carries the slash. Structured
- * data must point at the same URL the <link rel="canonical"> does. */
-const abs = (locale: Locale, path: string) => `${SITE_URL}${localePath(locale, path)}/`;
 
 type Crumb = { name: string; path: string };
 
@@ -170,7 +162,7 @@ function breadcrumbs(locale: Locale, trail: Crumb[]) {
       "@type": "ListItem",
       position: i + 1,
       name: c.name,
-      item: abs(locale, c.path),
+      item: pageUrl(locale, c.path),
     })),
   };
 }
@@ -195,7 +187,7 @@ export function readingJsonLd({
   isChapter?: boolean;
   position?: number;
 }) {
-  const url = abs(locale, path);
+  const url = pageUrl(locale, path);
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -224,7 +216,7 @@ export function readingJsonLd({
 export function quranHubJsonLd(locale: Locale) {
   const d = getDict(locale);
   const b = d.quranBrowse;
-  const url = abs(locale, QURAN_PATH);
+  const url = pageUrl(locale, QURAN_PATH);
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -248,7 +240,7 @@ export function quranHubJsonLd(locale: Locale) {
           position: s.n,
           name: `${b.surah} ${surahName(locale, s)}`,
           alternateName: s.arabic,
-          url: abs(locale, surahPath(s.slug)),
+          url: pageUrl(locale, surahPath(s.slug)),
         })),
       },
       {
@@ -259,7 +251,7 @@ export function quranHubJsonLd(locale: Locale) {
           "@type": "ListItem",
           position: j.n,
           name: `${b.juz} ${j.n} — ${juzName(locale, j.n)}`,
-          url: abs(locale, juzPath(j.n)),
+          url: pageUrl(locale, juzPath(j.n)),
         })),
       },
     ],

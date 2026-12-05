@@ -8,7 +8,7 @@
  * do not: "prayer times" (the tool), "prayer times in Morocco" (which method,
  * which cities) and "prayer times in Casablanca" (the actual timetable). */
 
-import { getDict, localePath, type Locale } from "./i18n";
+import { getDict, type Locale } from "./i18n";
 import {
   cityLabel,
   cityName,
@@ -19,10 +19,10 @@ import {
   type Places,
 } from "./places";
 import { placeLocales } from "./place-index";
-import { MAKKAH, methodForCountry, qiblaDegrees } from "./prayer-calc";
+import { MAKKAH, qiblaDegrees, settingsForCountry } from "./prayer-calc";
 import { cityPath, countryPath, PLACES_REVISION, PRAYER_PATH } from "./prayer-paths";
 import type { IndexOptions } from "./seo";
-import { SITE_URL } from "./site";
+import { pageUrl, SITE_URL } from "./site";
 import type { SitemapEntry } from "./sitemap";
 
 // ------------------------------------------------------------------ sitemap
@@ -102,7 +102,7 @@ export function cityFacts(locale: Locale, city: City) {
     qibla: Math.round(qibla),
     compass: compassPoint(qibla),
     makkahKm: Math.round(distanceKm(city, MAKKAH)),
-    method: methodForCountry(city.cc),
+    settings: settingsForCountry(city.cc),
   };
 }
 
@@ -140,9 +140,6 @@ export function cityKeywords(locale: Locale, city: City): string[] {
 
 // -------------------------------------------------------- structured data
 
-/** trailingSlash is on, so the canonical form carries the slash. Structured
- * data must point at the same URL <link rel="canonical"> does. */
-const abs = (locale: Locale, path: string) => `${SITE_URL}${localePath(locale, path)}/`;
 
 type Crumb = { name: string; path: string };
 
@@ -159,7 +156,7 @@ function breadcrumbs(locale: Locale, trail: Crumb[]) {
       "@type": "ListItem",
       position: i + 1,
       name: c.name,
-      item: abs(locale, c.path),
+      item: pageUrl(locale, c.path),
     })),
   };
 }
@@ -198,7 +195,7 @@ export function cityJsonLd({
   description: string;
   faq: { q: string; a: string }[];
 }) {
-  const url = abs(locale, path);
+  const url = pageUrl(locale, path);
   const name = cityName(locale, city);
   return {
     "@context": "https://schema.org",
@@ -256,7 +253,7 @@ export function countryJsonLd({
   description: string;
   faq: { q: string; a: string }[];
 }) {
-  const url = abs(locale, path);
+  const url = pageUrl(locale, path);
   const name = countryName(locale, country.code);
   return {
     "@context": "https://schema.org",
@@ -281,7 +278,7 @@ export function countryJsonLd({
           "@type": "ListItem",
           position: i + 1,
           name: cityName(locale, city),
-          url: abs(locale, cityPath(country.slug, city.slug)),
+          url: pageUrl(locale, cityPath(country.slug, city.slug)),
         })),
       },
       faqEntity(faq),
@@ -301,7 +298,7 @@ export function placesHubJsonLd(locale: Locale, countries: Country[]) {
       "@type": "ListItem",
       position: i + 1,
       name: countryName(locale, country.code),
-      url: abs(locale, countryPath(country.slug)),
+      url: pageUrl(locale, countryPath(country.slug)),
     })),
   };
 }

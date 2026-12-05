@@ -44,6 +44,8 @@ export const inheritance = {
   note411: "Sons and daughters share the remainder, a son receiving twice a daughter's portion (Quran 4:11).",
   noteFatherResidue: (label: string) => `${label} takes 1/6 plus the remainder (with only daughters present).`,
   noteAwl: (f: string) => `The fixed shares exceeded the whole (${f}), so all were proportionally reduced ('awl).`,
+  noteUmariyyah: "With a spouse, the father and the mother, the mother takes one third of what remains after the spouse's share ('Umariyyatan, the ruling of 'Umar followed by the four schools).",
+  noteSistersWithDaughters: "With daughters and no son, father or brother, the sisters take the remainder ('asaba ma'a al-ghayr).",
   noteRadd: "The remainder was returned proportionally to the blood-relative sharers (radd).",
   noteRaddSpouse: "With no other heirs, the remainder was returned to the spouse.",
   noteBaytAlMal: "With no listed heirs, the estate passes to the public treasury (bayt al-mal).",

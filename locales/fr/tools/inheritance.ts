@@ -44,6 +44,8 @@ export const inheritance = {
   note411: "Les fils et les filles se partagent le reste, un fils recevant le double de la part d'une fille (Coran 4:11).",
   noteFatherResidue: (label: string) => `${label} prend 1/6 plus le reste (en présence de filles uniquement).`,
   noteAwl: (f: string) => `Les parts fixes dépassaient la totalité (${f}), elles ont donc toutes été réduites proportionnellement ('awl).`,
+  noteUmariyyah: "Avec un conjoint, le père et la mère, la mère reçoit un tiers du reste après la part du conjoint (les 'Umariyyatan, jugement de 'Umar suivi par les quatre écoles).",
+  noteSistersWithDaughters: "Avec des filles, sans fils, père ni frère, les sœurs prennent le reste ('asaba ma'a al-ghayr).",
   noteRadd: "Le reste a été restitué proportionnellement aux partants consanguins (radd).",
   noteRaddSpouse: "En l'absence d'autres héritiers, le reste a été restitué au conjoint.",
   noteBaytAlMal: "En l'absence d'héritiers listés, la succession est versée au trésor public (bayt al-mal).",

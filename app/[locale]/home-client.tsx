@@ -22,8 +22,8 @@ import {
   useMounted,
 } from "@/components/ui";
 import type { Community } from "@/lib/github";
-import { localePath } from "@/lib/i18n";
-import { TOOL_CATEGORIES, TOOL_PATHS, type ToolKey } from "@/lib/seo";
+import { localePath } from "@/lib/locales";
+import { TOOL_CATEGORIES, TOOL_PATHS, type ToolKey } from "@/lib/tools";
 
 /** One flat list of every tool, tagged with its category index — the shape the
  * searchable directory filters over. */

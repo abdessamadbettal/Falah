@@ -6,7 +6,7 @@ import { useDict, useLocale } from "@/components/locale";
 import { goldCls, lineCls, mutedCls, Star8, ToolShell } from "@/components/ui";
 import { bareArabic } from "@/lib/arabic";
 import type { Grade, Hadith } from "@/lib/hadith-build";
-import type { Locale } from "@/lib/i18n";
+import type { Locale } from "@/lib/locales";
 import {
   citation,
   type DisplayMode,

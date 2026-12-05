@@ -19,7 +19,7 @@ import {
   goldCls,
   mutedCls,
 } from "@/components/ui";
-import { JsonLd, faqJsonLd } from "@/lib/seo";
+import { faqJsonLd, JsonLd } from "@/lib/json-ld";
 
 const KAABA = { lat: 21.422487, lng: 39.826206 };
 

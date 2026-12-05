@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useEffect, useMemo, useReducer } from "react";
 import { useDict, useLocale } from "@/components/locale";
 import { brandCls, lineCls, mutedCls, useMounted } from "@/components/ui";
-import { localePath, type Locale } from "@/lib/i18n";
+import { localePath, type Locale } from "@/lib/locales";
 import { type CountryCity, countryRows, type CountryRow } from "@/lib/prayer-board";
-import { type MethodKey, SALAH_ORDER } from "@/lib/prayer-calc";
+import { type PrayerSettings, SALAH_ORDER } from "@/lib/prayer-calc";
 import { cityPath } from "@/lib/prayer-paths";
 
 /** Today's five prayers across a country's largest cities, side by side.
@@ -22,13 +22,13 @@ export function CountryToday({
   countrySlug,
   countryName,
   cities,
-  method,
+  settings,
   initial,
 }: {
   countrySlug: string;
   countryName: string;
   cities: CountryCity[];
-  method: MethodKey;
+  settings: PrayerSettings;
   initial: CountryRow[];
 }) {
   const d = useDict();
@@ -49,7 +49,7 @@ export function CountryToday({
 
   // A dozen cities is a dozen sun positions — cheap enough to redo on every
   // tick rather than reason about when a memo should expire.
-  const rows = mounted ? countryRows(cities, method) : initial;
+  const rows = mounted ? countryRows(cities, settings) : initial;
   const byName = useMemo(() => new Map(cities.map((c) => [c.slug, c.name])), [cities]);
 
   return (

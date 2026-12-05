@@ -16,10 +16,10 @@ import {
   StarField,
   ToolShell,
 } from "@/components/ui";
-import { localePath, type Locale } from "@/lib/i18n";
+import { localePath, type Locale } from "@/lib/locales";
 import { NAMES_OF_ALLAH } from "@/lib/names";
-import { nameMeaning, namePath } from "@/lib/names-seo";
-import { JsonLd, faqJsonLd } from "@/lib/seo";
+import { nameMeaning, namePath } from "@/lib/name-paths";
+import { faqJsonLd, JsonLd } from "@/lib/json-ld";
 
 export default function NamesOfAllahClient({ children }: { children?: React.ReactNode }) {
   const d = useDict();

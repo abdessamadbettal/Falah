@@ -4,7 +4,7 @@ export const prayer: typeof en = {
   meta: {
     title: "Jadwal Salat Hari Ini — waktu salat akurat untuk kota Anda",
     description:
-      "Jadwal salat gratis untuk kota mana pun: Subuh, Zuhur, Asar, Magrib, dan Isya hari ini, hitung mundur waktu salat berikutnya, serta 11 metode perhitungan. Privat dan dihitung di browser Anda.",
+      "Jadwal salat gratis untuk kota mana pun: Subuh, Zuhur, Asar, Magrib, dan Isya hari ini, hitung mundur waktu salat berikutnya, 13 metode perhitungan, dan Asar Hanafi. Privat dan dihitung di browser Anda.",
   },
   title: "Waktu Salat",
   side: "مواقيت الصلاة",
@@ -25,9 +25,13 @@ export const prayer: typeof en = {
     Dubai: "Dubai",
     Kuwait: "Kuwait",
     Qatar: "Qatar",
-    Singapore: "Singapura",
+    Singapore: "Singapura, Malaysia & Indonesia (Kemenag)",
     Turkey: "Turki (Diyanet)",
+    Morocco: "Maroko (Kementerian Habous)",
+    Tehran: "Teheran (Institut Geofisika)",
   },
+  asrMethod: "Waktu Asar",
+  asrRules: { standard: "Jumhur — Syafi'i, Maliki, Hanbali", hanafi: "Hanafi (Asar lebih akhir)" },
   nextPrayer: "Salat berikutnya",
   inLabel: "dalam",
   note: "Waktu ditampilkan untuk hari ini menurut zona waktu perangkat Anda. Terbit matahari menandai akhir waktu Subuh, bukan waktu salat.",
@@ -55,6 +59,10 @@ export const prayer: typeof en = {
     {
       q: "Apakah alat ini bekerja offline?",
       a: "Setelah halaman dimuat, waktu salat dihitung sepenuhnya offline di browser. Hanya deteksi negara opsional yang menggunakan jaringan.",
+    },
+    {
+      q: "Mengapa waktu Asar di sebagian jadwal lebih lambat?",
+      a: "Karena perbedaan mazhab. Menurut mazhab Hanafi, Asar masuk ketika bayangan benda dua kali panjangnya; menurut mazhab Syafi'i, Maliki, dan Hanbali ketika sama panjang, yaitu 45–70 menit lebih awal. Falah memakai Asar Hanafi secara bawaan di Pakistan, India, Bangladesh, Afghanistan, dan Asia Tengah, dan waktu jumhur di tempat lain — Anda dapat mengubahnya di \"Waktu Asar\".",
     },
   ],
 };

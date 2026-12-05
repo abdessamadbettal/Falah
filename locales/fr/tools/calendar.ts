@@ -28,7 +28,7 @@ export const calendar = {
     },
     {
       q: "Que sont les Jours Blancs (Ayyam al-Bid) ?",
-      a: "Ce sont les 13, 14 et 15 de chaque mois hégirien — les nuits de pleine lune, lorsque le Prophète ﷺ a encouragé le jeûne. Falah les marque en or et peut les exporter vers votre calendrier.",
+      a: "Ce sont les 13, 14 et 15 de chaque mois hégirien — les nuits de pleine lune, lorsque le Prophète ﷺ a encouragé le jeûne. Falah les marque en or et peut les exporter vers votre calendrier. En Dhou al-Hijja, le 13 est un jour de Tachriq, où le jeûne est interdit : seuls le 14 et le 15 sont marqués.",
     },
     {
       q: "Pourquoi la date hégirienne est-elle parfois décalée d'un jour par rapport à d'autres applications ?",

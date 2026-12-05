@@ -4,7 +4,7 @@ import { Icon } from "@iconify/react";
 import Link from "next/link";
 import { useState } from "react";
 import { brandCls, cardCls, goldCls, lineCls, mutedCls, Select } from "@/components/ui";
-import type { Dict, Locale } from "@/lib/i18n";
+import type { Dict, Locale } from "@/lib/locales";
 import { JUZ, SURAHS, TOTAL_PAGES } from "@/lib/quran-meta";
 import {
   type BrowseMode,

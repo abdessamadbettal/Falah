@@ -2,7 +2,7 @@ export const prayer = {
   meta: {
     title: "Prayer Times Today — accurate Salah times by city",
     description:
-      "Free prayer times for any city and country: today's Fajr, Dhuhr, Asr, Maghrib and Isha with a live countdown to the next prayer and 11 calculation methods. Private and computed in your browser — no ads, no tracking.",
+      "Free prayer times for any city and country: today's Fajr, Dhuhr, Asr, Maghrib and Isha with a live countdown to the next prayer, 13 calculation methods and Hanafi Asr. Private and computed in your browser — no ads, no tracking.",
   },
   title: "Prayer Times",
   side: "مواقيت الصلاة",
@@ -24,9 +24,13 @@ export const prayer = {
     Dubai: "Dubai",
     Kuwait: "Kuwait",
     Qatar: "Qatar",
-    Singapore: "Singapore",
+    Singapore: "Singapore, Malaysia & Indonesia",
     Turkey: "Turkey (Diyanet)",
+    Morocco: "Morocco (Ministry of Habous)",
+    Tehran: "Tehran (Institute of Geophysics)",
   },
+  asrMethod: "Asr time",
+  asrRules: { standard: "Standard — Shafi'i, Maliki, Hanbali", hanafi: "Hanafi (later Asr)" },
   nextPrayer: "Next prayer",
   inLabel: "in",
   note: "Times are for today in your device's timezone. Sunrise marks the end of Fajr, not a prayer.",
@@ -54,6 +58,10 @@ export const prayer = {
     {
       q: "Does this work offline?",
       a: "Once the page has loaded, prayer times are calculated entirely offline in your browser. Only the optional country auto-detection uses the network.",
+    },
+    {
+      q: "Why is Asr later on some timetables?",
+      a: "Because of the madhab. The Hanafi school starts Asr when an object's shadow is twice its length; the Shafi'i, Maliki and Hanbali schools when it equals its length, which is 45–70 minutes earlier. Falah uses Hanafi Asr by default in Pakistan, India, Bangladesh, Afghanistan and Central Asia, and the standard time elsewhere — you can switch it under \"Asr time\".",
     },
   ],
 };

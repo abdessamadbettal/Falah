@@ -23,9 +23,10 @@ import {
   hijriMonthLength,
   hijriMonthName,
   hijriToGregorian,
+  isWhiteDay,
   todayUtcNoon,
 } from "@/lib/hijri";
-import { JsonLd, faqJsonLd } from "@/lib/seo";
+import { faqJsonLd, JsonLd } from "@/lib/json-ld";
 
 function icsDate(d: Date) {
   return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`;
@@ -67,14 +68,16 @@ export default function HijriCalendarClient() {
   function exportWhiteDays() {
     const events: string[] = [];
     for (let m = 1; m <= 12; m++) {
-      const start = hijriToGregorian({ year, month: m, day: 13 });
+      // Dhu al-Hijjah starts a day later: the 13th is a day of Tashriq.
+      const first = m === 12 ? 14 : 13;
+      const start = hijriToGregorian({ year, month: m, day: first });
       if (!start) continue;
       events.push(
         [
           "BEGIN:VEVENT",
           `UID:falah-white-days-${year}-${m}@falah.io`,
           `DTSTART;VALUE=DATE:${icsDate(start)}`,
-          `DTEND;VALUE=DATE:${icsDate(addDays(start, 3))}`,
+          `DTEND;VALUE=DATE:${icsDate(addDays(start, 16 - first))}`,
           `SUMMARY:${t.icsSummary(hijriMonthName(m, locale), year).replace(/,/g, "\\,")}`,
           `DESCRIPTION:${t.icsDescription.replace(/,/g, "\\,")}`,
           "END:VEVENT",
@@ -191,14 +194,14 @@ export default function HijriCalendarClient() {
             {grid.days.map(({ hijriDay, gregorian }) => {
               const isToday =
                 todayHijri.year === year && todayHijri.month === month && todayHijri.day === hijriDay;
-              const isWhiteDay = hijriDay >= 13 && hijriDay <= 15;
+              const whiteDay = isWhiteDay(month, hijriDay);
               return (
                 <div
                   key={hijriDay}
                   className={`flex min-h-16 flex-col items-center justify-center rounded-xl border p-1 text-center sm:min-h-20 ${
                     isToday
                       ? "border-emerald-700 bg-emerald-700 text-white dark:border-emerald-400 dark:bg-emerald-400 dark:text-emerald-950"
-                      : isWhiteDay
+                      : whiteDay
                         ? "border-amber-400 bg-amber-50 dark:border-amber-300/50 dark:bg-amber-300/10"
                         : `${lineCls} bg-white dark:bg-zinc-900/40`
                   }`}

@@ -169,6 +169,14 @@ export function toArabicDigits(n: number | string): string {
   return String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
 }
 
+/** The White Days (Ayyam al-Bid): the 13th, 14th and 15th of the month —
+ * except 13 Dhu al-Hijjah, the last day of Tashriq, on which fasting is
+ * forbidden (Sahih Muslim 1141). That month they are the 14th and 15th. */
+export function isWhiteDay(month: number, day: number): boolean {
+  if (month === 12 && day === 13) return false;
+  return day >= 13 && day <= 15;
+}
+
 /** The next 1 Ramadan, or today's position inside Ramadan if it is underway. */
 export function ramadanStatus(): {
   inRamadan: boolean;

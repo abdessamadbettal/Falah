@@ -46,6 +46,8 @@ export const inheritance: typeof en = {
   note411: "Los hijos y las hijas se reparten el remanente, y cada hijo recibe el doble que cada hija (Corán 4:11).",
   noteFatherResidue: (label: string) => `${label} recibe 1/6 más el remanente (cuando solo hay hijas).`,
   noteAwl: (f: string) => `Las cuotas fijas superaban el total (${f}), así que todas se redujeron proporcionalmente ('awl).`,
+  noteUmariyyah: "Con un cónyuge, el padre y la madre, la madre recibe un tercio de lo que queda tras la parte del cónyuge (las 'Umariyyatan, dictamen de 'Umar seguido por las cuatro escuelas).",
+  noteSistersWithDaughters: "Con hijas y sin hijo, padre ni hermano, las hermanas toman el remanente ('asaba ma'a al-ghayr).",
   noteRadd: "El remanente se devolvió proporcionalmente a los herederos consanguíneos con cuota fija (radd).",
   noteRaddSpouse: "Al no haber otros herederos, el remanente se devolvió al cónyuge.",
   noteBaytAlMal: "Sin ninguno de los herederos de la lista, el patrimonio pasa al tesoro público (bayt al-mal).",

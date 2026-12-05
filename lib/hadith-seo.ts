@@ -23,9 +23,9 @@ import {
   collectionNames,
   partSlug,
 } from "./hadith-meta";
-import { getDict, localePath, type Locale } from "./i18n";
+import { getDict, type Locale } from "./i18n";
 import { TOOL_PATHS } from "./seo";
-import { SITE_URL } from "./site";
+import { pageUrl, SITE_URL } from "./site";
 
 export const HADITH_PATH = TOOL_PATHS.hadith;
 
@@ -54,9 +54,6 @@ export const unitPath = (slug: string, unit: string) => `${collectionPath(slug)}
 export const partPath = (slug: string, unit: string, part: number) =>
   `${collectionPath(slug)}/${unit}/${partSlug(part)}`;
 
-/** trailingSlash is on, so the canonical form carries the slash. Structured
- * data must point at the same URL <link rel="canonical"> does. */
-const abs = (locale: Locale, path: string) => `${SITE_URL}${localePath(locale, path)}/`;
 
 type Crumb = { name: string; path: string };
 
@@ -73,7 +70,7 @@ function breadcrumbs(locale: Locale, trail: Crumb[]) {
       "@type": "ListItem",
       position: i + 1,
       name: c.name,
-      item: abs(locale, c.path),
+      item: pageUrl(locale, c.path),
     })),
   };
 }
@@ -93,7 +90,7 @@ function bookOf(locale: Locale, c: CollectionMeta) {
     alternateName: collectionNames(locale, c).slice(1),
     inLanguage: "ar",
     author: { "@type": "Person", name: locale === "ar" ? c.ar.author : c.en.author },
-    url: abs(locale, collectionPath(c.slug)),
+    url: pageUrl(locale, collectionPath(c.slug)),
     genre: b.genre,
   };
 }
@@ -110,7 +107,7 @@ export function hadithHubJsonLd(locale: Locale, totals: Map<string, number>) {
         "@type": "WebPage",
         name: d.tools.hadith.meta.title,
         description: d.tools.hadith.meta.description,
-        url: abs(locale, HADITH_PATH),
+        url: pageUrl(locale, HADITH_PATH),
         inLanguage: locale,
         isPartOf: website,
         breadcrumb: breadcrumbs(locale, []),
@@ -123,7 +120,7 @@ export function hadithHubJsonLd(locale: Locale, totals: Map<string, number>) {
           "@type": "ListItem",
           position: i + 1,
           name: locale === "ar" ? c.ar.name : c.en.name,
-          url: abs(locale, collectionPath(c.slug)),
+          url: pageUrl(locale, collectionPath(c.slug)),
           item: {
             ...bookOf(locale, c),
             numberOfPages: chapterCount(c.key),
@@ -151,7 +148,7 @@ export function collectionJsonLd({
   faq: { q: string; a: string }[];
 }) {
   const name = locale === "ar" ? collection.ar.name : collection.en.name;
-  const url = abs(locale, collectionPath(collection.slug));
+  const url = pageUrl(locale, collectionPath(collection.slug));
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -171,7 +168,7 @@ export function collectionJsonLd({
             "@type": "Chapter",
             position: c.n,
             name: c.title,
-            url: abs(locale, unitPath(collection.slug, c.slug)),
+            url: pageUrl(locale, unitPath(collection.slug, c.slug)),
           })),
           ...(total ? { numberOfItems: total } : {}),
         },
@@ -204,7 +201,7 @@ export function chapterJsonLd({
         "@type": "WebPage",
         name: title,
         description,
-        url: abs(locale, path),
+        url: pageUrl(locale, path),
         inLanguage: locale,
         isPartOf: website,
         breadcrumb: breadcrumbs(locale, [
@@ -253,7 +250,7 @@ export function hadithJsonLd({
         "@type": "WebPage",
         name: title,
         description,
-        url: abs(locale, path),
+        url: pageUrl(locale, path),
         inLanguage: locale,
         isPartOf: website,
         breadcrumb: breadcrumbs(locale, [

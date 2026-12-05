@@ -17,7 +17,7 @@ import {
   Select,
   ToolShell,
 } from "@/components/ui";
-import { JsonLd, faqJsonLd } from "@/lib/seo";
+import { faqJsonLd, JsonLd } from "@/lib/json-ld";
 
 type Mosque = {
   id: string;

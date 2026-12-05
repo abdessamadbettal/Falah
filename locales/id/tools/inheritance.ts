@@ -46,6 +46,8 @@ export const inheritance: typeof en = {
   note411: "Anak laki-laki dan perempuan berbagi sisa harta; bagian seorang anak laki-laki sama dengan bagian dua anak perempuan (Al-Qur'an 4:11).",
   noteFatherResidue: (label: string) => `${label} menerima 1/6 ditambah sisa harta (jika hanya ada anak perempuan).`,
   noteAwl: (f: string) => `Jumlah bagian tetap melebihi keseluruhan (${f}), sehingga semuanya dikurangi secara proporsional ('awl).`,
+  noteUmariyyah: "Bila ada suami/istri, ayah, dan ibu, ibu mendapat sepertiga dari sisa setelah bagian suami/istri (Umariyyatan, ketetapan Umar yang diikuti empat mazhab).",
+  noteSistersWithDaughters: "Bersama anak perempuan, tanpa anak laki-laki, ayah, atau saudara laki-laki, saudari mengambil sisa harta ('asabah ma'al ghair).",
   noteRadd: "Sisa harta dibagikan kembali secara proporsional kepada ahli waris kerabat sedarah (radd).",
   noteRaddSpouse: "Karena tidak ada ahli waris lain, sisa harta dikembalikan kepada pasangan.",
   noteBaytAlMal: "Karena tidak ada ahli waris yang terdaftar, harta peninggalan diserahkan kepada baitulmal.",

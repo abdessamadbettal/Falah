@@ -14,7 +14,7 @@ import {
   useMounted,
 } from "@/components/ui";
 import { cleanAyah, stripLeadingBasmala } from "@/lib/arabic";
-import { localePath } from "@/lib/i18n";
+import { localePath } from "@/lib/locales";
 import { searchAyahs, type SearchHit } from "@/lib/quran-search";
 
 type SpeechRecognitionEvent = {

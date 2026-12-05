@@ -47,7 +47,7 @@ The project is free to use, free to fork, and will stay that way.
 
 | Tool | What it does |
 |---|---|
-| [**Prayer Times**](https://falah.io/en/prayer-times/) | Fajr to Isha for your location or any of ~7,700 cities, with a live countdown, the full month's timetable, and 11 calculation methods (the default is chosen per country). |
+| [**Prayer Times**](https://falah.io/en/prayer-times/) | Fajr to Isha for your location or any of ~7,700 cities, with a live countdown, the full month's timetable, 13 calculation methods and Hanafi or standard Asr (defaults chosen per country). |
 | [**Hijri Calendar**](https://falah.io/en/hijri-calendar/) | Umm al-Qura month view with the White Days (Ayyam al-Bid) marked and `.ics` export to your calendar app. |
 | [**Ramadan Countdown**](https://falah.io/en/ramadan-countdown/) | Days until Ramadan, then a daily companion once it begins. |
 | [**Hijri ↔ Gregorian Converter**](https://falah.io/en/date-converter/) | Convert a date in either direction. |

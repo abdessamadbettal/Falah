@@ -3,7 +3,7 @@
  * Kept apart from lib/hadith-build.ts (which touches node:fs) so the reader
  * can import these without dragging server-only code into the bundle. */
 
-import type { Locale } from "./i18n";
+import type { Locale } from "./locales";
 
 /** How a grading reads at a glance. The badge is tinted from this rather than
  * from the exact wording, because the dataset carries 1,671 distinct grade

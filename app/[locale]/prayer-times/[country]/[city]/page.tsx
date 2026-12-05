@@ -72,7 +72,7 @@ export default async function Page({ params }: Props) {
     facts.name,
     facts.country,
     city.tz,
-    d.tools.prayer.methods[facts.method],
+    d.tools.prayer.methods[facts.settings.method],
     qibla,
   );
 
@@ -99,8 +99,8 @@ export default async function Page({ params }: Props) {
           the board recomputes it for the reader's today on mount. */}
       <PrayerBoard
         city={{ name: facts.name, lat: city.lat, lng: city.lng, tz: city.tz }}
-        method={facts.method}
-        initial={buildBoard(locale, city, facts.method, todayIn(city))}
+        settings={facts.settings}
+        initial={buildBoard(locale, city, facts.settings, todayIn(city))}
       />
 
       <PlaceFacts
@@ -110,7 +110,8 @@ export default async function Page({ params }: Props) {
           { label: p.timezone, value: city.tz, ltr: true },
           { label: p.qiblaDirection, value: qibla },
           { label: p.toMakkah, value: p.km(facts.makkahKm) },
-          { label: p.method, value: d.tools.prayer.methods[facts.method] },
+          { label: p.method, value: d.tools.prayer.methods[facts.settings.method] },
+          { label: d.tools.prayer.asrMethod, value: d.tools.prayer.asrRules[facts.settings.asr] },
           ...(city.region ? [{ label: p.region, value: city.region }] : []),
         ]}
       />

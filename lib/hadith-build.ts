@@ -118,7 +118,3 @@ export function hadithRoster(): Promise<Roster> {
   return roster;
 }
 
-/** Total across every collection — the headline figure on the hub. */
-export async function hadithTotal(): Promise<number> {
-  return (await hadithRoster()).reduce((n, c) => n + c.total, 0);
-}

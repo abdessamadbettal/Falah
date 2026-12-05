@@ -7,7 +7,7 @@ import { ToolShell } from "@/components/ui";
 import { getDict, locales, type Locale } from "@/lib/i18n";
 import { cityName, countryName, places } from "@/lib/places";
 import { countryRows } from "@/lib/prayer-board";
-import { methodForCountry } from "@/lib/prayer-calc";
+import { settingsForCountry } from "@/lib/prayer-calc";
 import {
   countryDescription,
   countryJsonLd,
@@ -37,7 +37,7 @@ async function resolve(slug: string) {
     country,
     indexed: all.indexedCountries.has(country.code),
     cities: all.citiesByCountry.get(country.code) ?? [],
-    method: methodForCountry(country.code),
+    settings: settingsForCountry(country.code),
   };
 }
 
@@ -59,7 +59,7 @@ export default async function Page({ params }: Props) {
   const { locale, country: slug } = await params;
   const found = await resolve(slug);
   if (!found) notFound();
-  const { country, cities, method } = found;
+  const { country, cities, settings } = found;
 
   const d = getDict(locale);
   const p = d.prayerPlaces;
@@ -78,7 +78,7 @@ export default async function Page({ params }: Props) {
 
   const faq = p.countryFaq(
     name,
-    d.tools.prayer.methods[method],
+    d.tools.prayer.methods[settings.method],
     cities.length,
     cities[0] ? cityName(locale, cities[0]) : name,
   );
@@ -102,8 +102,8 @@ export default async function Page({ params }: Props) {
         countrySlug={country.slug}
         countryName={name}
         cities={compared}
-        method={method}
-        initial={countryRows(compared, method)}
+        settings={settings}
+        initial={countryRows(compared, settings)}
       />
 
       <CityIndex locale={locale} country={country} cities={cities} />

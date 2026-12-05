@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "predev": "node scripts/fetch-quran.mjs && node scripts/fetch-hadith.mjs && node scripts/fetch-cities.mjs && node scripts/verify-name-refs.mjs && node scripts/build-quran-search-index.mjs",
-    "prebuild": "node scripts/fetch-quran.mjs && node scripts/fetch-hadith.mjs && node scripts/fetch-cities.mjs && node scripts/verify-name-refs.mjs && node scripts/build-quran-search-index.mjs"
+    "prebuild": "node scripts/fetch-quran.mjs && node scripts/fetch-hadith.mjs && node scripts/fetch-cities.mjs && node scripts/verify-name-refs.mjs && node scripts/build-quran-search-index.mjs",
+    "test": "node --experimental-strip-types --no-warnings --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@iconify/react": "^6.0.2",
@@ -32,5 +34,8 @@
     "eslint-config-next": "16.2.10",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

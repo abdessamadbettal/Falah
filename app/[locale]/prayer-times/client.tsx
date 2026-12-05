@@ -18,16 +18,19 @@ import {
   ToolShell,
   useMounted,
 } from "@/components/ui";
+import { nextPrayer, praySequence } from "@/lib/prayer-board";
 import {
+  ASR_RULES,
+  type AsrRule,
   dayTimes,
   METHOD_KEYS,
   type MethodKey,
-  methodForCountry,
   PRAYER_AR,
   PRAYER_ORDER,
-  type PrayerKey,
+  type PrayerSettings,
+  settingsForCountry,
 } from "@/lib/prayer-calc";
-import { JsonLd, faqJsonLd } from "@/lib/seo";
+import { faqJsonLd, JsonLd } from "@/lib/json-ld";
 import {
   clearSavedPlace,
   getSavedPlaceServerSnapshot,
@@ -54,6 +57,18 @@ function fmtTime(d: Date) {
   return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
+/** The country in the reader's language. IP and geocoding services answer
+ * in English, so an Arabic page would otherwise read "Morocco"; the ISO code
+ * lets the browser's own CLDR data name it "المغرب". */
+function countryLabel(place: Place, locale: string): string {
+  if (!place.code) return place.country;
+  try {
+    return new Intl.DisplayNames([locale], { type: "region" }).of(place.code) ?? place.country;
+  } catch {
+    return place.country;
+  }
+}
+
 const GEO_OPTS: PositionOptions = { timeout: 10000, enableHighAccuracy: true };
 
 export default function PrayerTimesClient({ children }: { children?: React.ReactNode }) {
@@ -78,7 +93,7 @@ export default function PrayerTimesClient({ children }: { children?: React.React
   );
   // The place chosen this session (pick / GPS / IP prefill). Takes precedence
   // over `persisted` so an explicit action always stands, even if saving fails.
-  const [choice, setChoice] = useState<{ place: Place; method: MethodKey } | null>(null);
+  const [choice, setChoice] = useState<{ place: Place; settings: PrayerSettings } | null>(null);
   // Load-time saved place. During the hydration pass `persisted` is still the
   // null server snapshot, so this is what blocks GPS/IP on the first commit.
   const [restored, setRestored] = useState<SavedPrayerPlace | null>(() =>
@@ -93,22 +108,32 @@ export default function PrayerTimesClient({ children }: { children?: React.React
   // overriding it (this ref is read inside async callbacks).
   const touched = useRef(false);
 
-  // The active place + method. A fresh choice wins over the persisted place,
-  // which in turn wins over the Makkah fallback.
+  // The active place + settings. A fresh choice wins over the persisted
+  // place, which in turn wins over the Makkah fallback.
   const place = choice?.place ?? persisted?.place ?? FALLBACK;
-  const method = choice?.method ?? persisted?.method ?? methodForCountry(FALLBACK.code);
-  // Latest method, readable inside async callbacks without a stale closure.
-  const methodRef = useRef(method);
+  const settings = choice?.settings ?? persisted?.settings ?? settingsForCountry(FALLBACK.code);
+  // Latest settings, readable inside async callbacks without a stale closure.
+  const settingsRef = useRef(settings);
   useEffect(() => {
-    methodRef.current = method;
-  }, [method]);
+    settingsRef.current = settings;
+  }, [settings]);
+
+  /** Adopt a place with its country's method and Asr rule, and remember it. */
+  function adopt(p: Place, next: PrayerSettings = settingsForCountry(p.code)) {
+    setChoice({ place: p, settings: next });
+    savePlace(p, next);
+  }
 
   function pick(p: Place) {
     touched.current = true;
     setPrecise(false);
-    const m = methodForCountry(p.code);
-    setChoice({ place: p, method: m });
-    savePlace(p, m);
+    adopt(p);
+  }
+
+  /** A manual change to the method or the Asr rule, kept for this place. */
+  function tune(patch: Partial<PrayerSettings>) {
+    touched.current = true;
+    adopt(place, { ...settings, ...patch });
   }
 
   // Adopt an exact GPS fix. Shared by the on-load attempt and the button:
@@ -122,14 +147,14 @@ export default function PrayerTimesClient({ children }: { children?: React.React
       touched.current = true;
       setChoice({
         place: { name: d.common.myLocation, country: "", lat: latitude, lng: longitude },
-        method: methodRef.current,
+        settings: settingsRef.current,
       });
       setPrecise(true);
       setLocating(false);
       reverseGeocode(latitude, longitude, locale, d.common.myLocation).then((p) => {
-        const m = p.code ? methodForCountry(p.code) : methodRef.current;
-        setChoice({ place: p, method: m });
-        savePlace(p, m);
+        const next = p.code ? settingsForCountry(p.code) : settingsRef.current;
+        setChoice({ place: p, settings: next });
+        savePlace(p, next);
       });
     },
     [d, locale],
@@ -203,7 +228,7 @@ export default function PrayerTimesClient({ children }: { children?: React.React
     detectIpPlace().then((p) => {
       if (cancelled) return;
       if (p && !touched.current) {
-        setChoice({ place: p, method: methodForCountry(p.code) });
+        setChoice({ place: p, settings: settingsForCountry(p.code) });
       }
       setDetecting(false);
     });
@@ -212,52 +237,18 @@ export default function PrayerTimesClient({ children }: { children?: React.React
     };
   }, [restored, persisted, onLine, detectRun]);
 
-  // Today's times plus the surrounding prayers (yesterday's Isha → tomorrow's
-  // Fajr) so the countdown works across midnight.
+  // Today's times, and the prayer sequence from yesterday's Isha to
+  // tomorrow's Fajr so the countdown keeps working across midnight. Shared
+  // with the city pages (lib/prayer-board.ts), so the two never disagree.
   const data = useMemo(() => {
     if (!mounted) return null;
     const at = new Date();
-    const shift = (days: number) =>
-      new Date(at.getFullYear(), at.getMonth(), at.getDate() + days);
-    const today = dayTimes(place, shift(0), method);
-    const py = dayTimes(place, shift(-1), method);
-    const tn = dayTimes(place, shift(1), method);
-    const around: { key: PrayerKey; time: Date }[] = [
-      { key: "isha", time: py.isha },
-      { key: "fajr", time: today.fajr },
-      { key: "dhuhr", time: today.dhuhr },
-      { key: "asr", time: today.asr },
-      { key: "maghrib", time: today.maghrib },
-      { key: "isha", time: today.isha },
-      { key: "fajr", time: tn.fajr },
-    ];
-    // Above the polar circles a prayer can have no astronomical time at all;
-    // dropping those keeps the countdown from landing on an Invalid Date.
-    const seq = around.filter((p) => !Number.isNaN(p.time.getTime()));
-    return { today, seq };
-  }, [mounted, place, method]);
+    const day = new Date(at.getFullYear(), at.getMonth(), at.getDate());
+    return { today: dayTimes(place, day, settings), seq: praySequence(place, settings, day) };
+  }, [mounted, place, settings]);
 
-  // Where "now" sits between the previous and next prayer — drives the ring.
-  const live = useMemo(() => {
-    if (!data) return null;
-    const { seq } = data;
-    let prev = seq[0];
-    let next = seq[1];
-    for (let i = 0; i < seq.length - 1; i++) {
-      if (now >= seq[i].time.getTime() && now < seq[i + 1].time.getTime()) {
-        prev = seq[i];
-        next = seq[i + 1];
-        break;
-      }
-    }
-    const span = next.time.getTime() - prev.time.getTime();
-    const progress = span > 0 ? (now - prev.time.getTime()) / span : 0;
-    return {
-      nextKey: next.key,
-      nextTime: next.time,
-      progress: Math.min(1, Math.max(0, progress)),
-    };
-  }, [data, now]);
+  const next = data ? nextPrayer(data.seq, now) : null;
+  const live = next ? { nextKey: next.key, nextTime: next.at, progress: next.progress } : null;
 
   const remainMs = live ? Math.max(0, live.nextTime.getTime() - now) : 0;
   const rs = Math.floor(remainMs / 1000);
@@ -274,23 +265,30 @@ export default function PrayerTimesClient({ children }: { children?: React.React
 
       {/* city search + method */}
       <div className={`${cardCls} p-5`}>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Field label={t.city}>
             <CitySearch onPick={pick} />
           </Field>
           <Field label={t.calcMethod}>
             <Select
-              value={method}
-              onChange={(e) => {
-                const next = e.target.value as MethodKey;
-                touched.current = true;
-                setChoice({ place, method: next });
-                savePlace(place, next);
-              }}
+              value={settings.method}
+              onChange={(e) => tune({ method: e.target.value as MethodKey })}
             >
               {METHOD_KEYS.map((key) => (
                 <option key={key} value={key}>
                   {t.methods[key]}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label={t.asrMethod}>
+            <Select
+              value={settings.asr}
+              onChange={(e) => tune({ asr: e.target.value as AsrRule })}
+            >
+              {ASR_RULES.map((rule) => (
+                <option key={rule} value={rule}>
+                  {t.asrRules[rule]}
                 </option>
               ))}
             </Select>
@@ -360,7 +358,7 @@ export default function PrayerTimesClient({ children }: { children?: React.React
         {place.name}
         {place.country ? (
           <span className={`text-lg font-normal ${mutedCls}`}>
-            · {place.country}
+            · {countryLabel(place, locale)}
           </span>
         ) : null}
       </h2>
@@ -428,7 +426,7 @@ export default function PrayerTimesClient({ children }: { children?: React.React
 
           {/* the five daily prayers + sunrise */}
           <motion.ul
-            key={`${place.lat},${place.lng}-${method}`}
+            key={`${place.lat},${place.lng}-${settings.method}-${settings.asr}`}
             initial="hidden"
             animate="show"
             variants={{

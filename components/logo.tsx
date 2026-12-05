@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { useDict, useLocale } from "@/components/locale";
-import { localePath } from "@/lib/i18n";
+import { localePath } from "@/lib/locales";
 
 const CRESCENT_D = "M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z";
 const SPARKLE_D =

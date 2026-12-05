@@ -20,8 +20,6 @@ export type Community = {
   forks: number | null;
 };
 
-export const EMPTY_COMMUNITY: Community = { contributors: [], stars: null, forks: null };
-
 /** "abdessamadbettal/falah" — derived so a fork only edits `site.ts`. */
 export const REPO_SLUG = GITHUB_URL.replace(/^https?:\/\/github\.com\//, "");
 

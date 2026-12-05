@@ -12,6 +12,7 @@ import {
   type CalculationParameters,
   Coordinates,
   HighLatitudeRule,
+  Madhab,
   PolarCircleResolution,
   PrayerTimes,
   Qibla,
@@ -33,24 +34,63 @@ export const METHOD_FNS = {
   Qatar: CalculationMethod.Qatar,
   Singapore: CalculationMethod.Singapore,
   Turkey: CalculationMethod.Turkey,
+  /** Ministry of Habous and Islamic Affairs: Fajr 19°, Isha 17°. adhan has
+   * no preset, and Muslim World League's 18° puts Fajr ~5 minutes late. */
+  Morocco: () => {
+    const params = CalculationMethod.Other();
+    params.fajrAngle = 19;
+    params.ishaAngle = 17;
+    return params;
+  },
+  /** Institute of Geophysics, University of Tehran (Fajr 17.7°, Isha 14°,
+   * Maghrib at 4.5°) — the Ja'fari timetable followed in Iran. */
+  Tehran: CalculationMethod.Tehran,
 } satisfies Record<string, () => CalculationParameters>;
 
 export type MethodKey = keyof typeof METHOD_FNS;
 
 export const METHOD_KEYS = Object.keys(METHOD_FNS) as MethodKey[];
 
-/** The calculation method most commonly followed in each country. */
+export const isMethodKey = (value: unknown): value is MethodKey =>
+  typeof value === "string" && value in METHOD_FNS;
+
+/** How Asr is reckoned: when an object's shadow equals its length (the
+ * Shafi'i, Maliki and Hanbali position) or twice its length (Hanafi). */
+export type AsrRule = "standard" | "hanafi";
+export const ASR_RULES: readonly AsrRule[] = ["standard", "hanafi"];
+export const isAsrRule = (value: unknown): value is AsrRule =>
+  value === "standard" || value === "hanafi";
+
+/** Everything that decides a timetable besides the place and the day. */
+export type PrayerSettings = { method: MethodKey; asr: AsrRule };
+
+/** The authority most mosques in each country follow. Unlisted countries get
+ * Muslim World League, the most widely used default worldwide. */
 const METHOD_BY_COUNTRY: Record<string, MethodKey> = {
-  SA: "UmmAlQura", AE: "Dubai", QA: "Qatar", KW: "Kuwait", EG: "Egyptian",
-  TR: "Turkey", PK: "Karachi", IN: "Karachi", BD: "Karachi", AF: "Karachi",
-  US: "NorthAmerica", CA: "NorthAmerica", MY: "Singapore", SG: "Singapore",
-  BN: "Singapore",
+  SA: "UmmAlQura", YE: "UmmAlQura",
+  AE: "Dubai", QA: "Qatar", KW: "Kuwait",
+  EG: "Egyptian", SD: "Egyptian", LY: "Egyptian", SY: "Egyptian", LB: "Egyptian", IQ: "Egyptian",
+  MA: "Morocco",
+  TR: "Turkey",
+  IR: "Tehran",
+  PK: "Karachi", IN: "Karachi", BD: "Karachi", AF: "Karachi",
+  US: "NorthAmerica", CA: "NorthAmerica",
+  GB: "MoonsightingCommittee",
+  MY: "Singapore", SG: "Singapore", BN: "Singapore", ID: "Singapore",
 };
 
-export const DEFAULT_METHOD: MethodKey = "MuslimWorldLeague";
+/** Where the Hanafi school predominates, Asr is prayed at the later time.
+ * Getting this wrong puts Asr 45–70 minutes early for most of South Asia. */
+const HANAFI_ASR = new Set(["PK", "IN", "BD", "AF", "UZ", "TJ", "KG", "KZ", "TM"]);
 
-export function methodForCountry(code?: string): MethodKey {
-  return METHOD_BY_COUNTRY[(code ?? "").toUpperCase()] ?? DEFAULT_METHOD;
+export const DEFAULT_SETTINGS: PrayerSettings = { method: "MuslimWorldLeague", asr: "standard" };
+
+export function settingsForCountry(code?: string): PrayerSettings {
+  const cc = (code ?? "").toUpperCase();
+  return {
+    method: METHOD_BY_COUNTRY[cc] ?? DEFAULT_SETTINGS.method,
+    asr: HANAFI_ASR.has(cc) ? "hanafi" : "standard",
+  };
 }
 
 export const PRAYER_ORDER = ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"] as const;
@@ -79,8 +119,12 @@ export const MAKKAH = { lat: 21.422487, lng: 39.826206 };
  * all; left unresolved, adhan returns Invalid Date. On a page the visitor
  * drives that is a bad afternoon — baked into static HTML for Tromsø,
  * Murmansk and Anchorage it is a permanently broken page in the index. */
-export function prayerParams(method: MethodKey, coords: Coordinates): CalculationParameters {
+export function prayerParams(
+  { method, asr }: PrayerSettings,
+  coords: Coordinates,
+): CalculationParameters {
   const params = METHOD_FNS[method]();
+  params.madhab = asr === "hanafi" ? Madhab.Hanafi : Madhab.Shafi;
   params.highLatitudeRule = HighLatitudeRule.recommended(coords);
   params.polarCircleResolution = PolarCircleResolution.AqrabBalad;
   return params;
@@ -95,9 +139,9 @@ export type Place = { lat: number; lng: number };
  * timezone is, which is what keeps a build reproducible on a laptop in
  * Casablanca and a CI runner in UTC. The Dates that come back are absolute
  * instants; `formatTime` is what places them in a zone. */
-export function dayTimes(place: Place, date: Date, method: MethodKey): PrayerTimes {
+export function dayTimes(place: Place, date: Date, settings: PrayerSettings): PrayerTimes {
   const coords = new Coordinates(place.lat, place.lng);
-  return new PrayerTimes(coords, date, prayerParams(method, coords));
+  return new PrayerTimes(coords, date, prayerParams(settings, coords));
 }
 
 /** The qibla bearing from a place, in degrees clockwise from true north. */
@@ -171,15 +215,4 @@ export function daysOfMonth(day: Date): Date[] {
   const month = day.getMonth();
   const length = new Date(year, month + 1, 0).getDate();
   return Array.from({ length }, (_, i) => new Date(year, month, i + 1));
-}
-
-/** The times of one day, keyed for rendering. */
-export function timetableRow(place: Place, date: Date, method: MethodKey, tz: string) {
-  const times = dayTimes(place, date, method);
-  return {
-    date,
-    times: Object.fromEntries(
-      PRAYER_ORDER.map((key) => [key, formatTime(times[key], tz)]),
-    ) as Record<PrayerKey, string>,
-  };
 }

@@ -27,7 +27,7 @@ import {
   todayUtcNoon,
   utcNoon,
 } from "@/lib/hijri";
-import { JsonLd, faqJsonLd } from "@/lib/seo";
+import { faqJsonLd, JsonLd } from "@/lib/json-ld";
 
 export default function DateConverterClient() {
   const d = useDict();

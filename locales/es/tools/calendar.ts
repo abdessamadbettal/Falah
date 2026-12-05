@@ -30,7 +30,7 @@ export const calendar: typeof en = {
     },
     {
       q: "¿Qué son los días blancos (Ayyam al-Bid)?",
-      a: "Son los días 13, 14 y 15 de cada mes de la hégira, que coinciden con las noches de luna llena, y en ellos el Profeta ﷺ animaba a ayunar. Falah los marca en dorado y puede exportarlos a tu calendario.",
+      a: "Son los días 13, 14 y 15 de cada mes de la hégira, que coinciden con las noches de luna llena, y en ellos el Profeta ﷺ animaba a ayunar. Falah los marca en dorado y puede exportarlos a tu calendario. En Dhul Hiyya el día 13 es un día de Tashriq, en el que no se ayuna, así que solo se marcan el 14 y el 15.",
     },
     {
       q: "¿Por qué a veces la fecha de la hégira difiere en un día de la de otras aplicaciones?",

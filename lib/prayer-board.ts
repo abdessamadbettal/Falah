@@ -8,15 +8,15 @@
  * One function produces both, so the two can never disagree about anything
  * but the date they were asked for. */
 
-import type { Locale } from "./i18n";
+import type { Locale } from "./locales";
 import {
   dateIn,
   dayTimes,
   daysOfMonth,
   formatTime,
   isoOf,
-  type MethodKey,
   type Place,
+  type PrayerSettings,
   PRAYER_ORDER,
   type PrayerKey,
   SALAH_ORDER,
@@ -60,8 +60,8 @@ function formatters(locale: Locale) {
   };
 }
 
-function timesOf(place: Place, date: Date, method: MethodKey, tz: string): DayTimes {
-  const times = dayTimes(place, date, method);
+function timesOf(place: Place, date: Date, settings: PrayerSettings, tz: string): DayTimes {
+  const times = dayTimes(place, date, settings);
   return Object.fromEntries(
     PRAYER_ORDER.map((key) => [key, formatTime(times[key], tz)]),
   ) as DayTimes;
@@ -89,7 +89,7 @@ export function dayFromIso(iso: string): Date {
 export function buildBoard(
   locale: Locale,
   place: BoardPlace,
-  method: MethodKey,
+  settings: PrayerSettings,
   day: Date,
 ): Board {
   const fmt = formatters(locale);
@@ -97,11 +97,11 @@ export function buildBoard(
     iso: isoOf(day),
     dayLabel: fmt.day.format(day),
     monthLabel: fmt.month.format(day),
-    today: timesOf(place, day, method, place.tz),
+    today: timesOf(place, day, settings, place.tz),
     month: daysOfMonth(day).map((date) => ({
       iso: isoOf(date),
       label: fmt.row.format(date),
-      times: timesOf(place, date, method, place.tz),
+      times: timesOf(place, date, settings, place.tz),
     })),
   };
 }
@@ -118,11 +118,11 @@ export type CountryRow = { slug: string; times: DayTimes };
  * matters in the countries that span a date line's worth of longitude. */
 export function countryRows(
   cities: CountryCity[],
-  method: MethodKey,
+  settings: PrayerSettings,
   at: Date = new Date(),
 ): CountryRow[] {
   return cities.map((city) => {
-    const times = dayTimes(city, dateIn(city.tz, at), method);
+    const times = dayTimes(city, dateIn(city.tz, at), settings);
     return {
       slug: city.slug,
       times: Object.fromEntries(
@@ -142,13 +142,13 @@ export type PrayerMoment = { key: PrayerKey; at: Date };
  * every night between Isha and dawn — the hours when someone is most likely
  * to be checking when Fajr is. Computed once per calendar day; finding the
  * next prayer within it is then a scan of seven timestamps. */
-export function praySequence(place: BoardPlace, method: MethodKey, day: Date): PrayerMoment[] {
+export function praySequence(place: Place, settings: PrayerSettings, day: Date): PrayerMoment[] {
   const shift = (days: number) =>
     new Date(day.getFullYear(), day.getMonth(), day.getDate() + days);
 
-  const yesterday = dayTimes(place, shift(-1), method);
-  const today = dayTimes(place, day, method);
-  const tomorrow = dayTimes(place, shift(1), method);
+  const yesterday = dayTimes(place, shift(-1), settings);
+  const today = dayTimes(place, day, settings);
+  const tomorrow = dayTimes(place, shift(1), settings);
 
   return (
     [

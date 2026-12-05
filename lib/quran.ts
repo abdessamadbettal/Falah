@@ -68,23 +68,6 @@ export async function fetchSurahEditions(
   return (json.data as { ayahs: Ayah[] }[]).map((e) => e.ayahs);
 }
 
-/** Fetch one mushaf page in several editions, in the same shape as
- * `fetchSurahEditions`. The page endpoint accepts a single edition only, so
- * the editions go out in parallel. */
-export async function fetchPageEditions(
-  page: number,
-  editions: string[],
-): Promise<Ayah[][]> {
-  return Promise.all(
-    editions.map(async (edition) => {
-      const res = await fetch(`${API}/page/${page}/${edition}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      return (json.data as { ayahs: Ayah[] }).ayahs;
-    }),
-  );
-}
-
 export async function fetchAyah(
   surah: number,
   ayah: number,

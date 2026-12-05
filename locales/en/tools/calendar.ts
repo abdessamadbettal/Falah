@@ -28,7 +28,7 @@ export const calendar = {
     },
     {
       q: "What are the White Days (Ayyam al-Bid)?",
-      a: "They are the 13th, 14th and 15th of each Hijri month — nights of the full moon, when the Prophet ﷺ encouraged fasting. Falah marks them in gold and can export them to your calendar.",
+      a: "They are the 13th, 14th and 15th of each Hijri month — nights of the full moon, when the Prophet ﷺ encouraged fasting. Falah marks them in gold and can export them to your calendar. In Dhu al-Hijjah the 13th is a day of Tashriq, when fasting is not allowed, so only the 14th and 15th are marked.",
     },
     {
       q: "Why is the Hijri date sometimes a day off from other apps?",

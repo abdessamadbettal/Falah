@@ -30,7 +30,7 @@ export const calendar: typeof en = {
     },
     {
       q: "Apa itu Ayyamul Bidh?",
-      a: "Ayyamul Bidh adalah tanggal 13, 14, dan 15 setiap bulan Hijriah — malam-malam bulan purnama yang dianjurkan Nabi ﷺ untuk berpuasa. Falah menandainya dan dapat mengekspornya ke kalender Anda.",
+      a: "Ayyamul Bidh adalah tanggal 13, 14, dan 15 setiap bulan Hijriah — malam-malam bulan purnama yang dianjurkan Nabi ﷺ untuk berpuasa. Falah menandainya dan dapat mengekspornya ke kalender Anda. Pada bulan Zulhijah, tanggal 13 termasuk hari Tasyrik yang dilarang berpuasa, sehingga hanya tanggal 14 dan 15 yang ditandai.",
     },
     {
       q: "Mengapa tanggal Hijriah bisa berbeda satu hari dari aplikasi lain?",

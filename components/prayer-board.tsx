@@ -14,10 +14,10 @@ import {
 } from "@/lib/prayer-board";
 import {
   isoDateIn,
-  type MethodKey,
   PRAYER_AR,
   PRAYER_ORDER,
   type PrayerKey,
+  type PrayerSettings,
 } from "@/lib/prayer-calc";
 
 const PRAYER_ICON: Record<PrayerKey, string> = {
@@ -44,11 +44,11 @@ const CIRC = 2 * Math.PI * R;
  * happens in an effect, one frame later. */
 export function PrayerBoard({
   city,
-  method,
+  settings,
   initial,
 }: {
   city: BoardPlace & { name: string };
-  method: MethodKey;
+  settings: PrayerSettings;
   initial: Board;
 }) {
   const d = useDict();
@@ -74,13 +74,13 @@ export function PrayerBoard({
   // Rebuilding the month costs ~31 sun positions, so it is keyed to the day
   // and not to the ticking second.
   const board = useMemo(
-    () => (day === null ? initial : buildBoard(locale, city, method, dayFromIso(day))),
-    [day, initial, locale, city, method],
+    () => (day === null ? initial : buildBoard(locale, city, settings, dayFromIso(day))),
+    [day, initial, locale, city, settings],
   );
 
   const sequence = useMemo(
-    () => (day === null ? null : praySequence(city, method, dayFromIso(day))),
-    [day, city, method],
+    () => (day === null ? null : praySequence(city, settings, dayFromIso(day))),
+    [day, city, settings],
   );
 
   const next = sequence ? nextPrayer(sequence, now) : null;

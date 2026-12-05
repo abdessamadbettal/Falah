@@ -16,7 +16,7 @@ import {
   Select,
   ToolShell,
 } from "@/components/ui";
-import { JsonLd, faqJsonLd } from "@/lib/seo";
+import { faqJsonLd, JsonLd } from "@/lib/json-ld";
 import type { ToolArticle } from "@/lib/articles";
 
 const NISAB_GOLD_GRAMS = 85;

@@ -4,7 +4,7 @@ export const prayer: typeof en = {
   meta: {
     title: "Horarios de oración hoy — horas exactas del salat por ciudad",
     description:
-      "Horarios de oración gratis para cualquier ciudad y país: Fajr, Dhuhr, Asr, Maghrib e Isha de hoy, con cuenta atrás en directo hasta la próxima oración y 11 métodos de cálculo. Privado y calculado en tu navegador: sin anuncios, sin rastreo.",
+      "Horarios de oración gratis para cualquier ciudad y país: Fajr, Dhuhr, Asr, Maghrib e Isha de hoy, con cuenta atrás en directo hasta la próxima oración, 13 métodos de cálculo y Asr hanafí. Privado y calculado en tu navegador: sin anuncios, sin rastreo.",
   },
   title: "Horarios de oración",
   side: "مواقيت الصلاة",
@@ -26,9 +26,13 @@ export const prayer: typeof en = {
     Dubai: "Dubái",
     Kuwait: "Kuwait",
     Qatar: "Catar",
-    Singapore: "Singapur",
+    Singapore: "Singapur, Malasia e Indonesia",
     Turkey: "Turquía (Diyanet)",
+    Morocco: "Marruecos (Ministerio de Habous)",
+    Tehran: "Teherán (Instituto de Geofísica)",
   },
+  asrMethod: "Hora del Asr",
+  asrRules: { standard: "Estándar — shafií, malikí, hanbalí", hanafi: "Hanafí (Asr más tardío)" },
   nextPrayer: "Próxima oración",
   inLabel: "en",
   note: "Los horarios corresponden a hoy en la zona horaria de tu dispositivo. La salida del sol marca el final del Fajr; no es una oración.",
@@ -56,6 +60,10 @@ export const prayer: typeof en = {
     {
       q: "¿Funciona sin conexión?",
       a: "Una vez cargada la página, los horarios de oración se calculan totalmente sin conexión en tu navegador. Solo la detección automática del país, que es opcional, usa la red.",
+    },
+    {
+      q: "¿Por qué el Asr es más tarde en algunos horarios?",
+      a: "Por la escuela (madhab). Para la escuela hanafí, el Asr empieza cuando la sombra de un objeto mide el doble que él; para las escuelas shafií, malikí y hanbalí, cuando mide lo mismo, entre 45 y 70 minutos antes. Falah usa el Asr hanafí por defecto en Pakistán, India, Bangladés, Afganistán y Asia Central, y el estándar en el resto; puedes cambiarlo en «Hora del Asr».",
     },
   ],
 };
