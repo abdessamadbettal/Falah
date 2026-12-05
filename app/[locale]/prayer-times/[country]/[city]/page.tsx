@@ -4,7 +4,8 @@ import { Faq } from "@/components/faq";
 import { NearbyCities, PlaceCrumbs, PlaceFacts } from "@/components/prayer-browse";
 import { PrayerBoard } from "@/components/prayer-board";
 import { ToolShell } from "@/components/ui";
-import { getDict, locales, type Locale } from "@/lib/i18n";
+import { getDict, type Locale } from "@/lib/i18n";
+import { placeLocales } from "@/lib/place-index";
 import { countryName, nearbyCities, places } from "@/lib/places";
 import { buildBoard, todayIn } from "@/lib/prayer-board";
 import {
@@ -20,15 +21,21 @@ import { JsonLd, pageMeta } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: Locale; country: string; city: string }> };
 
+/** Only indexed cities, each in the languages its people search in — see
+ * lib/place-index.ts. Any other city is one search away in the live tool at
+ * /prayer-times; prerendering all ~7,700 in five languages cost ~38,000 pages
+ * of build time per deploy for pages search engines were told to ignore. */
 export async function generateStaticParams() {
   const all = await places();
-  return locales.flatMap((locale) =>
-    all.cities.map((city) => ({
-      locale,
-      country: all.countryByCode.get(city.cc)?.slug ?? "",
-      city: city.slug,
-    })),
-  );
+  return all.cities
+    .filter((city) => all.indexed.has(city.id))
+    .flatMap((city) =>
+      placeLocales(city.cc).map((locale) => ({
+        locale,
+        country: all.countryByCode.get(city.cc)?.slug ?? "",
+        city: city.slug,
+      })),
+    );
 }
 
 async function resolve(countrySlug: string, citySlug: string) {
@@ -50,7 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     cityTitle(locale, found.city),
     cityDescription(locale, found.city),
     cityKeywords(locale, found.city),
-    placeIndex(locale, found.city.cc, found.all.indexed.has(found.city.id)),
+    placeIndex(found.city.cc),
   );
 }
 

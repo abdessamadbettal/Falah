@@ -108,7 +108,15 @@ export function buildBoard(
 
 // ------------------------------------------------------------ the country
 
-export type CountryCity = { slug: string; name: string; lat: number; lng: number; tz: string };
+export type CountryCity = {
+  slug: string;
+  name: string;
+  lat: number;
+  lng: number;
+  tz: string;
+  /** Whether the city has a page of its own to link to. */
+  linked: boolean;
+};
 export type CountryRow = { slug: string; times: DayTimes };
 
 /** The five daily prayers in several cities at once, each in its own zone.

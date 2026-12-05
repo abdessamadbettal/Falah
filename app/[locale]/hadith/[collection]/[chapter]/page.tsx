@@ -16,9 +16,9 @@ import {
   hasHadithPages,
 } from "@/lib/hadith-meta";
 import { buildChapterPage, buildHadithPage, unitsOf } from "@/lib/hadith-page";
-import { chapterJsonLd, collectionPath, hadithJsonLd, hadithTextIndex } from "@/lib/hadith-seo";
+import { chapterJsonLd, collectionPath, HADITH_TEXT_LOCALES, hadithJsonLd, hadithTextIndex } from "@/lib/hadith-seo";
 import { citation } from "@/lib/hadith-view";
-import { getDict, localePath, locales, type Locale } from "@/lib/i18n";
+import { getDict, localePath, type Locale } from "@/lib/i18n";
 import { JsonLd, pageMeta } from "@/lib/seo";
 import Reader from "../../client";
 
@@ -37,7 +37,7 @@ export async function generateStaticParams() {
   const params: { locale: string; collection: string; chapter: string }[] = [];
   for (const c of COLLECTIONS) {
     const units = await unitsOf(c);
-    for (const locale of locales) {
+    for (const locale of HADITH_TEXT_LOCALES) {
       for (const unit of units) {
         params.push({ locale, collection: c.slug, chapter: unit });
       }
@@ -74,7 +74,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     loaded.page.title,
     loaded.page.description,
     loaded.page.keywords,
-    hadithTextIndex(locale),
+    hadithTextIndex(),
   );
 }
 

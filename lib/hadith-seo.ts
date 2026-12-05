@@ -30,21 +30,33 @@ import { pageUrl, SITE_URL } from "./site";
 export const HADITH_PATH = TOOL_PATHS.hadith;
 
 /** The languages the hadith text itself exists in: the Arabic and its
- * English translation. The /fr and /id chapter pages show that same English
- * under a translated menu — near-copies of /en — so below the collection
- * level they are noindex and left out of hreflang and the sitemap. */
+ * English translation. Below the collection level, pages are built in these
+ * two only. A /fr or /id chapter page would be the same English under a
+ * translated menu: a near-copy of /en that Google discounts, and ~600 MB and
+ * several build minutes per extra language. A reader on /fr is linked to the
+ * English chapter (see hadithTextLocale). */
 export const HADITH_TEXT_LOCALES = ["en", "ar"] as const satisfies readonly Locale[];
 
-/** Index options for a chapter or single-hadith page in `locale`. */
-export const hadithTextIndex = (locale: Locale) => ({
-  index: (HADITH_TEXT_LOCALES as readonly Locale[]).includes(locale),
+const isTextLocale = (locale: Locale) => (HADITH_TEXT_LOCALES as readonly Locale[]).includes(locale);
+
+/** The locale a chapter or hadith link from a `locale` page points to. */
+export const hadithTextLocale = (locale: Locale): Locale => (isTextLocale(locale) ? locale : "en");
+
+/** Index options for a chapter or single-hadith page. */
+export const hadithTextIndex = () => ({
+  index: true,
   locales: HADITH_TEXT_LOCALES,
+  available: HADITH_TEXT_LOCALES,
 });
 
 /** Parts 2..N of a long kitab: pagination, never indexed. The kitab's first
  * page is the one that ranks; the parts stay reachable and crawlable for
  * readers through `follow`. */
-export const hadithPartIndex = () => ({ index: false, locales: HADITH_TEXT_LOCALES });
+export const hadithPartIndex = () => ({
+  index: false,
+  locales: HADITH_TEXT_LOCALES,
+  available: HADITH_TEXT_LOCALES,
+});
 
 export const collectionPath = (slug: string) => `${HADITH_PATH}/${slug}`;
 /** A chapter of a large collection ("book-of-belief"), or one hadith of a
@@ -168,7 +180,7 @@ export function collectionJsonLd({
             "@type": "Chapter",
             position: c.n,
             name: c.title,
-            url: pageUrl(locale, unitPath(collection.slug, c.slug)),
+            url: pageUrl(hadithTextLocale(locale), unitPath(collection.slug, c.slug)),
           })),
           ...(total ? { numberOfItems: total } : {}),
         },

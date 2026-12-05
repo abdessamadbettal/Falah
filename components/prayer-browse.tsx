@@ -8,6 +8,7 @@ import Link from "next/link";
 import { Eyebrow, goldCls, lineCls, mutedCls, Star8 } from "@/components/ui";
 import { getDict, localePath, type Locale } from "@/lib/i18n";
 import { cityName, countryName, type City, type Country } from "@/lib/places";
+import { placeLocale } from "@/lib/prayer-places";
 import { cityPath, countryPath, PRAYER_PATH } from "@/lib/prayer-paths";
 
 // ------------------------------------------------------------- breadcrumb
@@ -80,14 +81,17 @@ function IndexHeading({
 
 const tile = `group flex h-full items-center gap-3 rounded-2xl border ${lineCls} bg-white px-3.5 py-3 transition-[transform,border-color] duration-300 hover:-translate-y-0.5 hover:border-emerald-500/60 dark:bg-zinc-900/60 dark:hover:border-emerald-400/50`;
 
-/** Every country. This is the crawl path from the tool into all 244 country
- * routes, and the fastest way for a reader to reach their own. */
+/** Every country with a page. This is the crawl path from the tool into the
+ * country routes, and the fastest way for a reader to reach their own.
+ * `cities` is how many city pages each one has. */
 export function CountryIndex({
   locale,
   countries,
+  cities,
 }: {
   locale: Locale;
   countries: Country[];
+  cities: Map<string, number>;
 }) {
   const p = getDict(locale).prayerPlaces;
   // Alphabetical in the reader's own language — "المغرب" does not sort where
@@ -103,7 +107,10 @@ export function CountryIndex({
       <ul className="mt-8 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {sorted.map(({ country, name }) => (
           <li key={country.code}>
-            <Link href={localePath(locale, countryPath(country.slug))} className={tile}>
+            <Link
+              href={localePath(placeLocale(country.code, locale), countryPath(country.slug))}
+              className={tile}
+            >
               <span
                 className={`grid size-9 shrink-0 place-items-center rounded-full border border-emerald-700/20 font-mono text-[11px] font-semibold ${goldCls} dark:border-emerald-400/20`}
               >
@@ -112,7 +119,7 @@ export function CountryIndex({
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold">{name}</span>
                 <span className={`block truncate text-xs ${mutedCls}`}>
-                  {p.hubCities(country.count)}
+                  {p.hubCities(cities.get(country.code) ?? 0)}
                 </span>
               </span>
             </Link>
@@ -162,7 +169,7 @@ export function CityIndex({
 }
 
 /** The handful of cities nearest this one. Small, but it is what turns
- * 7,654 leaf pages into a connected region a crawler can walk. */
+ * the city pages into a connected region a crawler can walk. */
 export function NearbyCities({
   locale,
   city,
@@ -190,7 +197,7 @@ export function NearbyCities({
           return (
             <li key={near.id}>
               <Link
-                href={localePath(locale, cityPath(slug, near.slug))}
+                href={localePath(placeLocale(near.cc, locale), cityPath(slug, near.slug))}
                 className={`inline-flex items-center gap-2 rounded-full border ${lineCls} px-4 py-2 text-sm transition-colors hover:border-emerald-600 hover:text-emerald-700 dark:hover:border-emerald-400 dark:hover:text-emerald-400`}
               >
                 {cityName(locale, near)}

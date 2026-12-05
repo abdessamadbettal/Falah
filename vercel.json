@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)*.md' ':(exclude)tests/' ':(exclude).github/' ':(exclude).nvmrc'",
   "redirects": [
     {
       "source": "/",

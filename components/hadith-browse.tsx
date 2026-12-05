@@ -20,7 +20,7 @@ import {
   partCount,
 } from "@/lib/hadith-meta";
 import type { Link as NavLink } from "@/lib/hadith-page";
-import { collectionPath, partPath, unitPath } from "@/lib/hadith-seo";
+import { collectionPath, hadithTextLocale, partPath, unitPath } from "@/lib/hadith-seo";
 import { getDict, localePath, type Locale } from "@/lib/i18n";
 
 const pill = `inline-flex items-center gap-2 rounded-full border ${lineCls} px-4 py-2 text-sm transition-colors hover:border-emerald-600 hover:text-emerald-700 dark:hover:border-emerald-400 dark:hover:text-emerald-400`;
@@ -227,7 +227,7 @@ export function ChapterIndex({
           return (
             <li key={c.n}>
               <Link
-                href={localePath(locale, unitPath(collection.slug, c.slug))}
+                href={localePath(hadithTextLocale(locale), unitPath(collection.slug, c.slug))}
                 className={`flex h-full items-center gap-3 rounded-2xl border ${lineCls} bg-white px-3.5 py-3 transition-[transform,border-color] duration-300 hover:-translate-y-0.5 hover:border-emerald-500/60 dark:bg-zinc-900/60 dark:hover:border-emerald-400/50`}
               >
                 <NumberMark n={c.n} />
@@ -276,7 +276,7 @@ export function HadithIndex({
         {hadiths.map((h) => (
           <li key={h.n}>
             <Link
-              href={localePath(locale, unitPath(collection.slug, hadithSlug(h.n)))}
+              href={localePath(hadithTextLocale(locale), unitPath(collection.slug, hadithSlug(h.n)))}
               className={`flex h-full items-start gap-3 rounded-2xl border ${lineCls} bg-white px-3.5 py-3 transition-[transform,border-color] duration-300 hover:-translate-y-0.5 hover:border-emerald-500/60 dark:bg-zinc-900/60 dark:hover:border-emerald-400/50`}
             >
               <NumberMark n={h.n} />

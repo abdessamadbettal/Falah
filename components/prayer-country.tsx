@@ -50,7 +50,7 @@ export function CountryToday({
   // A dozen cities is a dozen sun positions — cheap enough to redo on every
   // tick rather than reason about when a memo should expire.
   const rows = mounted ? countryRows(cities, settings) : initial;
-  const byName = useMemo(() => new Map(cities.map((c) => [c.slug, c.name])), [cities]);
+  const bySlug = useMemo(() => new Map(cities.map((c) => [c.slug, c])), [cities]);
 
   return (
     <section className="mt-10">
@@ -78,12 +78,16 @@ export function CountryToday({
             {rows.map((row) => (
               <tr key={row.slug} className={`border-b last:border-0 ${lineCls}`}>
                 <th scope="row" className="px-4 py-2.5 text-start font-normal">
-                  <Link
-                    href={localePath(locale, cityPath(countrySlug, row.slug))}
-                    className={`font-medium transition-colors hover:underline ${brandCls}`}
-                  >
-                    {byName.get(row.slug)}
-                  </Link>
+                  {bySlug.get(row.slug)?.linked ? (
+                    <Link
+                      href={localePath(locale, cityPath(countrySlug, row.slug))}
+                      className={`font-medium transition-colors hover:underline ${brandCls}`}
+                    >
+                      {bySlug.get(row.slug)?.name}
+                    </Link>
+                  ) : (
+                    <span className="font-medium">{bySlug.get(row.slug)?.name}</span>
+                  )}
                 </th>
                 {SALAH_ORDER.map((key) => (
                   <td

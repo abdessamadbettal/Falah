@@ -16,8 +16,8 @@ import {
   partSlug,
 } from "@/lib/hadith-meta";
 import { buildChapterPage, partsOf } from "@/lib/hadith-page";
-import { chapterJsonLd, collectionPath, hadithPartIndex } from "@/lib/hadith-seo";
-import { getDict, localePath, locales, type Locale } from "@/lib/i18n";
+import { chapterJsonLd, collectionPath, HADITH_TEXT_LOCALES, hadithPartIndex } from "@/lib/hadith-seo";
+import { getDict, localePath, type Locale } from "@/lib/i18n";
 import { JsonLd, pageMeta } from "@/lib/seo";
 import Reader from "../../../client";
 
@@ -31,7 +31,7 @@ export async function generateStaticParams() {
   const params: { locale: string; collection: string; chapter: string; part: string }[] = [];
   for (const c of COLLECTIONS) {
     const parts = await partsOf(c);
-    for (const locale of locales) {
+    for (const locale of HADITH_TEXT_LOCALES) {
       for (const { unit, part } of parts) {
         params.push({ locale, collection: c.slug, chapter: unit, part: partSlug(part) });
       }

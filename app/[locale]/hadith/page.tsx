@@ -10,7 +10,7 @@ import {
   collectionName,
   collectionNames,
 } from "@/lib/hadith-meta";
-import { collectionPath, HADITH_PATH, hadithHubJsonLd, unitPath } from "@/lib/hadith-seo";
+import { collectionPath, HADITH_PATH, hadithHubJsonLd, hadithTextLocale, unitPath } from "@/lib/hadith-seo";
 import { getDict, localePath, type Locale } from "@/lib/i18n";
 import { faqJsonLd, JsonLd, pageMeta } from "@/lib/seo";
 import Hub, { type SearchEntry } from "./hub-client";
@@ -47,7 +47,7 @@ async function searchIndex(locale: Locale): Promise<SearchEntry[]> {
       const both = chapterTitles(c.key, ch.n);
       if (!both) continue;
       entries.push({
-        href: localePath(locale, unitPath(c.slug, chapterSlug(c.key, ch.n))),
+        href: localePath(hadithTextLocale(locale), unitPath(c.slug, chapterSlug(c.key, ch.n))),
         label: isAr ? both.ar : both.en,
         sub: collectionName(locale, c),
         alt: isAr ? both.en : both.ar,

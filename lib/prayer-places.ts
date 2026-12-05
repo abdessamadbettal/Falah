@@ -59,11 +59,18 @@ export function cityPaths(all: Places): SitemapEntry[] {
     }));
 }
 
-/** Robots + hreflang for one place page: indexed only when the place is in
- * the indexed set *and* `locale` is one its people search in. */
-export function placeIndex(locale: Locale, cc: string, indexed: boolean): IndexOptions {
+/** Metadata options for a place page. Only indexed places have pages, and
+ * only in their search languages, so every page that exists is indexed and
+ * its hreflang cluster is exactly the set of pages that exist. */
+export function placeIndex(cc: string): IndexOptions {
   const cluster = placeLocales(cc);
-  return { index: indexed && cluster.includes(locale), locales: cluster };
+  return { index: true, locales: cluster, available: cluster };
+}
+
+/** The locale to link a place in: the reader's, when the place is published
+ * in it, English otherwise. Every place page exists in English. */
+export function placeLocale(cc: string, locale: Locale): Locale {
+  return placeLocales(cc).includes(locale) ? locale : "en";
 }
 
 // ------------------------------------------------------------------- copy
@@ -286,7 +293,7 @@ export function countryJsonLd({
   };
 }
 
-/** The hub at /prayer-times, listing all 244 countries. */
+/** The hub at /prayer-times, listing every country with a page. */
 export function placesHubJsonLd(locale: Locale, countries: Country[]) {
   const p = getDict(locale).prayerPlaces;
   return {
@@ -298,7 +305,7 @@ export function placesHubJsonLd(locale: Locale, countries: Country[]) {
       "@type": "ListItem",
       position: i + 1,
       name: countryName(locale, country.code),
-      url: pageUrl(locale, countryPath(country.slug)),
+      url: pageUrl(placeLocale(country.code, locale), countryPath(country.slug)),
     })),
   };
 }

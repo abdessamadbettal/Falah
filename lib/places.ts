@@ -202,7 +202,8 @@ export function distanceKm(
  * come from the same country first — a border town's true nearest city can be
  * in another country, but "prayer times near Ceuta" almost never means Spain. */
 export function nearbyCities(all: Places, city: City, limit = 8): City[] {
-  const pool = all.citiesByCountry.get(city.cc) ?? [];
+  // Only cities with a page of their own: a link to anything else is a 404.
+  const pool = (all.citiesByCountry.get(city.cc) ?? []).filter((c) => all.indexed.has(c.id));
   const ranked = pool
     .filter((c) => c.id !== city.id)
     .map((c) => ({ city: c, km: distanceKm(city, c) }))
@@ -212,7 +213,7 @@ export function nearbyCities(all: Places, city: City, limit = 8): City[] {
   // an empty list; fall back to the nearest cities anywhere.
   if (ranked.length < 4) {
     const global = all.cities
-      .filter((c) => c.id !== city.id && c.cc !== city.cc)
+      .filter((c) => c.id !== city.id && c.cc !== city.cc && all.indexed.has(c.id))
       .map((c) => ({ city: c, km: distanceKm(city, c) }))
       .sort((a, b) => a.km - b.km);
     ranked.push(...global.slice(0, limit));

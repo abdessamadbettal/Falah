@@ -29,6 +29,10 @@ export type IndexOptions = {
   /** The hreflang cluster, when the content exists in fewer languages than
    * the interface does. English must be in it: it is the x-default. */
   locales?: readonly Locale[];
+  /** The locales this page is published in, when not all of them. The
+   * language switcher reads it (`<meta name="falah:locales">`) and sends a
+   * reader whose language has no such page to the tool instead of a 404. */
+  available?: readonly Locale[];
 };
 
 /** Canonical + hreflang + OG metadata for one page in one locale.
@@ -56,6 +60,7 @@ export function pageMeta(
     description,
     ...(keywords?.length ? { keywords } : {}),
     ...(opts.index === false ? { robots: { index: false, follow: true } } : {}),
+    ...(opts.available ? { other: { "falah:locales": opts.available.join(",") } } : {}),
     alternates: {
       canonical: pageUrl(locale, path),
       languages,
@@ -101,10 +106,6 @@ export function siteMetadata(d: Dict): Metadata {
     appleWebApp: {
       statusBarStyle: "black-translucent",
       title: "Falah.io",
-      startupImage: "/icon.png",
-    },
-    other: {
-      "apple-mobile-web-app-capable": "yes",
     },
   };
 }

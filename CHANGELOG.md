@@ -23,6 +23,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Build: pages that were only noindex copies are no longer generated. Place
+  pages are built only where indexed, and hadith chapters only in English and
+  Arabic, the languages of the text. Links and the language switcher fall
+  back to a page that exists. 49,487 → 8,165 pages, 4.6 GB → 2.8 GB of
+  output, local build ~5 min → under 1 min. CI caches the datasets and
+  `.next/cache`, and Vercel skips builds for docs/test-only commits.
 - Search: only pages with real search demand are offered for indexing — place
   pages in countries with a Muslim majority or community and in the languages
   spoken there, name pages where an article exists, no hadith pagination.

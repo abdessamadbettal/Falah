@@ -18,6 +18,20 @@ const LANG_NATIVE: Record<string, string> = {
 
 const PREFIX_RE = new RegExp(`^/(${locales.join("|")})(?=/|$)`);
 
+/** Where `other` sends the reader from `rest` (the path without its locale).
+ *
+ * Some pages exist in only a few languages — a city's prayer times are
+ * published in the languages spoken there — and declare which in
+ * `<meta name="falah:locales">`. For any other language, go to the tool the
+ * page belongs to ("/prayer-times") instead of a 404. Read only once the menu
+ * is open, so it never runs during hydration. */
+function targetFor(other: string, rest: string): string {
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="falah:locales"]');
+  const available = meta?.content.split(",");
+  if (!available || available.includes(other)) return `/${other}${rest === "/" ? "" : rest}`;
+  return `/${other}${rest.match(/^\/[^/]+/)?.[0] ?? ""}`;
+}
+
 /** Renders a dropdown to select the language.
  * The choice is saved so the root "/" redirect can honor it on the next visit. */
 export function LanguageSwitcher({ up }: { up?: boolean }) {
@@ -62,7 +76,7 @@ export function LanguageSwitcher({ up }: { up?: boolean }) {
           {locales.map((other) => (
             <Link
               key={other}
-              href={localePath(other, rest === "/" ? "" : rest)}
+              href={targetFor(other, rest)}
               hrefLang={other}
               lang={other}
               onClick={() => {
