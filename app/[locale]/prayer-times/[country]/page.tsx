@@ -8,7 +8,12 @@ import { getDict, locales, type Locale } from "@/lib/i18n";
 import { cityName, countryName, places } from "@/lib/places";
 import { countryRows } from "@/lib/prayer-board";
 import { methodForCountry } from "@/lib/prayer-calc";
-import { countryDescription, countryJsonLd, countryTitle } from "@/lib/prayer-places";
+import {
+  countryDescription,
+  countryJsonLd,
+  countryTitle,
+  placeIndex,
+} from "@/lib/prayer-places";
 import { countryPath } from "@/lib/prayer-paths";
 import { JsonLd, pageMeta } from "@/lib/seo";
 
@@ -30,6 +35,7 @@ async function resolve(slug: string) {
   if (!country) return null;
   return {
     country,
+    indexed: all.indexedCountries.has(country.code),
     cities: all.citiesByCountry.get(country.code) ?? [],
     method: methodForCountry(country.code),
   };
@@ -44,6 +50,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     countryPath(found.country.slug),
     countryTitle(locale, found.country),
     countryDescription(locale, found.country, found.cities),
+    undefined,
+    placeIndex(locale, found.country.code, found.indexed),
   );
 }
 

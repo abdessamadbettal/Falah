@@ -37,7 +37,7 @@ Most Islamic apps want something from you: an account, your location history, a 
 The project is free to use, free to fork, and will stay that way.
 
 - **Runs in your browser.** There is no Falah backend and no database. Prayer times, Qibla, Hijri dates, Zakat and inheritance are all computed on your device.
-- **Works offline.** It's an installable PWA. Prayer times keep working once your location is saved.
+- **Fast and light.** Every page is prerendered HTML. Once a page has loaded, its calculations keep working without a connection.
 - **Five languages.** [English](https://falah.io/en/), [العربية](https://falah.io/ar/) with a full right-to-left layout, [Français](https://falah.io/fr/), [Bahasa Indonesia](https://falah.io/id/) and [Español](https://falah.io/es/).
 - **Sources are cited.** Every text and dataset is credited [below](#data-sources-and-credits), so you can check it.
 
@@ -167,13 +167,12 @@ The first `npm run dev` takes a few minutes. A pre-step downloads the Quran, had
 | **UI** | React 19, [Tailwind CSS 4](https://tailwindcss.com), [Motion](https://motion.dev), [Iconify](https://iconify.design) |
 | **Prayer and Qibla maths** | [adhan](https://github.com/batoulapps/adhan-js) |
 | **3D** | [three.js](https://threejs.org) via React Three Fiber and Drei (Umrah simulator) |
-| **Offline** | [Serwist](https://serwist.pages.dev) service worker, installable PWA |
 | **Hosting** | Any static host. falah.io runs on Vercel. |
 
 ```text
 app/
   [locale]/          one route tree for /en, /ar, /fr, /id and /es; each tool is page.tsx + client.tsx
-  (redirect)/        "/" picks your language; old unprefixed URLs forward to /en
+  (redirect)/        fallback for "/" off Vercel; on Vercel, vercel.json redirects "/" and old URLs
   sitemap-*.xml/     split sitemaps: site, prayer countries and cities, names, quran, hadith
 components/          shared UI, one component per file under ui/
 content/             long-form guides and the 99 Names explanations, as markdown per language
@@ -194,12 +193,13 @@ Besides the interactive tools, the reference content is prerendered as plain HTM
 | `/quran/juz/[n]` | 30 | yes |
 | `/quran/hizb/[n]` · `/quran/page/[n]` | 60 · 604 | no: reading views over the same verses, `noindex, follow` |
 | `/hadith/[collection]` | 10 | yes |
-| `/hadith/[collection]/[book]` (+ `/part-n` past 50 hadiths) | ~1,060 | English and Arabic only, the languages the text exists in |
-| `/names-of-allah/[name]` | 99 | yes |
-| `/prayer-times/[country]` | ~244 | yes |
-| `/prayer-times/[country]/[city]` | ~7,700 | ~1,700: cities over 300k people that aren't districts of a larger city, plus each country's largest |
+| `/hadith/[collection]/[book]` | ~520 | English and Arabic only, the languages the text exists in |
+| `/hadith/[collection]/[book]/part-n` | ~540 | no: pagination of long books |
+| `/names-of-allah/[name]` | 99 | in each language that has a written article in `content/names/` (today en, ar, fr) |
+| `/prayer-times/[country]` | 244 | ~130: countries with a Muslim majority or a large Muslim community, in English plus the languages spoken there |
+| `/prayer-times/[country]/[city]` | ~7,700 | ~900: in those countries, cities over 300k people that aren't districts of a larger city; elsewhere only a capital-sized largest city. English plus the local languages |
 
-The thresholds live in `lib/places.ts`, `lib/quran-seo.ts` and `lib/hadith-seo.ts`. Pages outside the index still render, so anyone looking for their own town gets a timetable.
+**Why so few?** Google judges a site on the whole set of pages it is asked to index. In September 2026 falah.io lost almost all of its Google traffic while it published ~40,000 templated pages. Before adding a new family of generated pages, or a new language that multiplies existing ones, open an issue first. The policy lives in `lib/place-index.ts`, `lib/quran-seo.ts`, `lib/hadith-seo.ts` and `nameLocales` in `lib/articles.ts`. Pages outside the index still render (`noindex, follow`), so anyone looking for their own town gets a timetable.
 
 </details>
 

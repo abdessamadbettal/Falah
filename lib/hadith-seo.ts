@@ -35,11 +35,16 @@ export const HADITH_PATH = TOOL_PATHS.hadith;
  * level they are noindex and left out of hreflang and the sitemap. */
 export const HADITH_TEXT_LOCALES = ["en", "ar"] as const satisfies readonly Locale[];
 
-/** Index options for a chapter, part or single-hadith page in `locale`. */
+/** Index options for a chapter or single-hadith page in `locale`. */
 export const hadithTextIndex = (locale: Locale) => ({
   index: (HADITH_TEXT_LOCALES as readonly Locale[]).includes(locale),
   locales: HADITH_TEXT_LOCALES,
 });
+
+/** Parts 2..N of a long kitab: pagination, never indexed. The kitab's first
+ * page is the one that ranks; the parts stay reachable and crawlable for
+ * readers through `follow`. */
+export const hadithPartIndex = () => ({ index: false, locales: HADITH_TEXT_LOCALES });
 
 export const collectionPath = (slug: string) => `${HADITH_PATH}/${slug}`;
 /** A chapter of a large collection ("book-of-belief"), or one hadith of a

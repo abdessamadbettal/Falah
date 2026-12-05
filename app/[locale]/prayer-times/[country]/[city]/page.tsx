@@ -13,6 +13,7 @@ import {
   cityJsonLd,
   cityKeywords,
   cityTitle,
+  placeIndex,
 } from "@/lib/prayer-places";
 import { cityPath, countryPath } from "@/lib/prayer-paths";
 import { JsonLd, pageMeta } from "@/lib/seo";
@@ -49,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     cityTitle(locale, found.city),
     cityDescription(locale, found.city),
     cityKeywords(locale, found.city),
-    { index: found.all.indexed.has(found.city.id) },
+    placeIndex(locale, found.city.cc, found.all.indexed.has(found.city.id)),
   );
 }
 

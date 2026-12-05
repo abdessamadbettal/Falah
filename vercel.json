@@ -1,11 +1,146 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "locale",
+          "value": "ar"
+        }
+      ],
+      "destination": "/ar/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "locale",
+          "value": "fr"
+        }
+      ],
+      "destination": "/fr/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "locale",
+          "value": "id"
+        }
+      ],
+      "destination": "/id/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "locale",
+          "value": "es"
+        }
+      ],
+      "destination": "/es/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "locale",
+          "value": "en"
+        }
+      ],
+      "destination": "/en/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^ar(?:[-_;,].*)?$"
+        }
+      ],
+      "destination": "/ar/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^fr(?:[-_;,].*)?$"
+        }
+      ],
+      "destination": "/fr/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^id(?:[-_;,].*)?$"
+        }
+      ],
+      "destination": "/id/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^es(?:[-_;,].*)?$"
+        }
+      ],
+      "destination": "/es/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "destination": "/en/",
+      "permanent": false
+    },
+    {
+      "source": "/:page(prayer-times|hijri-calendar|ramadan-countdown|date-converter|qibla|mosque-finder|quran|tafseer|ayah-finder|hadith|names-of-allah|hisnul-muslim|zakat|inheritance|hijri-age|quran-cards|date-stamp|quran-planner|tasbeeh|umrah|about)",
+      "destination": "/en/:page/",
+      "permanent": true
+    },
+    {
+      "source": "/tools/:page(prayer-times|hijri-calendar|ramadan-countdown|date-converter|qibla|mosque-finder|quran|tafseer|ayah-finder|hadith|names-of-allah|hisnul-muslim|zakat|inheritance|hijri-age|quran-cards|date-stamp|quran-planner|tasbeeh|umrah)",
+      "destination": "/en/:page/",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/sw.js",
       "headers": [
-        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
-        { "key": "Content-Type", "value": "application/javascript; charset=utf-8" },
-        { "key": "Service-Worker-Allowed", "value": "/" }
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        },
+        {
+          "key": "Content-Type",
+          "value": "application/javascript; charset=utf-8"
+        },
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/"
+        }
       ]
     }
   ]

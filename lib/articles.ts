@@ -1,6 +1,8 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ArticleSection } from "@/components/article";
+import { locales, type Locale } from "@/lib/i18n";
+import type { IndexOptions } from "@/lib/seo";
 
 /** Long-form tool guides live as plain markdown in content/tools/<slug>/
  * <locale>.md so translators and contributors can edit prose without
@@ -97,4 +99,21 @@ export function getNameArticle(slug: string, locale: string): NameArticle | null
   }
 
   return { summary: lead.join(" ") || undefined, sections };
+}
+
+/** The locales a name's page is written in: those with a
+ * content/names/<slug>/<locale>.md article. English is always listed — it is
+ * the x-default. Without the article a page is a heading, a one-line meaning
+ * and a templated FAQ: the same page 99 times over, so it is not indexed
+ * until a translator writes it. Adding the file is all it takes. */
+export function nameLocales(slug: string): Locale[] {
+  return locales.filter(
+    (l) => l === "en" || existsSync(join(process.cwd(), "content", "names", slug, `${l}.md`)),
+  );
+}
+
+/** Robots + hreflang for one name page in `locale`. */
+export function nameRobots(locale: Locale, slug: string): IndexOptions {
+  const cluster = nameLocales(slug);
+  return { index: cluster.includes(locale), locales: cluster };
 }

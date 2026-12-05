@@ -3,9 +3,10 @@ import Link from "next/link";
 import { getDict } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/site";
 
-/** Send the visitor to their language before the meta-refresh fires:
- * the switcher's saved preference wins, then the browser language. */
-const DETECT = `(function(){try{var l=localStorage.getItem("locale")||(navigator.language||"").slice(0,2);location.replace(l==="ar"?"/ar/":l==="fr"?"/fr/":l==="id"?"/id/":l==="es"?"/es/":"/en/")}catch(e){location.replace("/en/")}})();`;
+/** Fallback only. On Vercel, "/" never reaches this page: vercel.json
+ * redirects it on the server (saved `locale` cookie, then Accept-Language,
+ * then English). This keeps `next dev` and other static hosts working. */
+const DETECT = `(function(){try{var m=document.cookie.match(/(?:^|; )locale=(\\w+)/),l=m?m[1]:(navigator.language||"").slice(0,2);location.replace(/^(ar|fr|id|es)$/.test(l)?"/"+l+"/":"/en/")}catch(e){location.replace("/en/")}})();`;
 
 // The bare "/" is where people paste "falah.io", so it needs full social
 // cards even though it only redirects. English is the crawler default.

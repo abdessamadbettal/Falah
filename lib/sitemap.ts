@@ -30,7 +30,7 @@ export type SitemapEntry = {
  * noise, and then discounts it site-wide — including on the pages where it
  * would have been true. A date that only moves when something moved is worth
  * more than a fresh one that means nothing. */
-export const CONTENT_REVISION = "2026-08-01";
+export const CONTENT_REVISION = "2026-12-05";
 
 /** The children of /sitemap.xml, in the order Search Console will list them.
  *

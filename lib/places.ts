@@ -11,6 +11,12 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import LOCALIZED from "./city-names.json";
 import { getDict, type Locale } from "./i18n";
+import {
+  FOCUS_CITY_POPULATION,
+  isFocusCountry,
+  SAME_PLACE_KM,
+  TRAVEL_CITY_POPULATION,
+} from "./place-index";
 
 export type City = {
   /** GeoNames id — stable across dumps, and the tiebreaker in slugs. */
@@ -51,38 +57,42 @@ export type Places = {
   /** Ids of the cities whose page is offered to search engines. See
    * `indexedCities` — the rest are rendered but carry `noindex`. */
   indexed: Set<number>;
+  /** Codes of the countries whose hub page is offered to search engines. */
+  indexedCountries: Set<string>;
 };
 
-/** A city has to be this big to earn an indexed page of its own… */
-const INDEX_POPULATION = 300_000;
-/** …and not sit within this distance of a bigger indexed city. Inside it the
- * timetable differs by a minute at most, so a page for Kesklinn next to the
- * page for Tallinn is the same page with a different name on it. */
-const INDEX_MIN_KM = 20;
-
-/** The set of city pages that go in the sitemap and in Google's index.
+/** The set of city pages that go in the sitemap and in Google's index —
+ * the policy itself lives in lib/place-index.ts.
  *
- * All ~7,700 places stay on the site — someone looking for their own suburb
- * still finds a timetable — but publishing every one of them, in four
- * languages, is ~30,000 near-identical templated pages, which Google's
- * scaled-content and helpful-content systems weigh against the whole domain.
- * The indexed set is the cities people actually search by name: each
- * country's largest (so no country page is a hub over nothing), plus every
- * city over INDEX_POPULATION that is not a district of a larger one. */
+ * In a focus country: its largest city, plus every city over
+ * FOCUS_CITY_POPULATION that is not a district of a bigger indexed one.
+ * Anywhere else: the largest city only, and only if it is capital-sized. */
 function indexedCities(cities: City[], citiesByCountry: Map<string, City[]>): Set<number> {
-  const kept: City[] = [];
   const largest = new Set(
     [...citiesByCountry.values()].map((bucket) =>
       bucket.reduce((a, b) => (b.pop > a.pop ? b : a)).id,
     ),
   );
+  const kept: City[] = [];
   for (const city of [...cities].sort((a, b) => b.pop - a.pop)) {
-    const big = city.pop >= INDEX_POPULATION || largest.has(city.id);
-    if (!big) continue;
-    if (!largest.has(city.id) && kept.some((k) => distanceKm(city, k) < INDEX_MIN_KM)) continue;
-    kept.push(city);
+    const isLargest = largest.has(city.id);
+    const keep = isFocusCountry(city.cc)
+      ? isLargest ||
+        (city.pop >= FOCUS_CITY_POPULATION &&
+          !kept.some((k) => distanceKm(city, k) < SAME_PLACE_KM))
+      : isLargest && city.pop >= TRAVEL_CITY_POPULATION;
+    if (keep) kept.push(city);
   }
   return new Set(kept.map((c) => c.id));
+}
+
+/** A country hub is indexed when it is a focus country, or when it has an
+ * indexed city to lead to — never as a hub over nothing. */
+function indexedCountries(countries: Country[], cities: City[], indexed: Set<number>): Set<string> {
+  const withCity = new Set(cities.filter((c) => indexed.has(c.id)).map((c) => c.cc));
+  return new Set(
+    countries.filter((c) => isFocusCountry(c.code) || withCity.has(c.code)).map((c) => c.code),
+  );
 }
 
 const CACHE = join(process.cwd(), ".cities-cache", "places.json");
@@ -111,12 +121,14 @@ async function load(): Promise<Places> {
     else citiesByCountry.set(city.cc, [city]);
   }
 
+  const indexed = indexedCities(raw.cities, citiesByCountry);
   return {
     ...raw,
     countryBySlug: new Map(raw.countries.map((c) => [c.slug, c])),
     countryByCode: new Map(raw.countries.map((c) => [c.code, c])),
     citiesByCountry,
-    indexed: indexedCities(raw.cities, citiesByCountry),
+    indexed,
+    indexedCountries: indexedCountries(raw.countries, raw.cities, indexed),
   };
 }
 

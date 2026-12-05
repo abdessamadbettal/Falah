@@ -62,7 +62,10 @@ export function nameMeaning(locale: Locale, name: DivineName): string {
   return name.meaning;
 }
 
-export function namesPaths(): SitemapEntry[] {
+/** `localesOf` gives the locales each name is indexed in — `nameLocales`
+ * from lib/articles.ts, which reads the disk and so cannot be imported here:
+ * client components import this module too. */
+export function namesPaths(localesOf: (slug: string) => Locale[]): SitemapEntry[] {
   return [
     { path: NAMES_PATH, priority: 0.8, changeFrequency: "monthly" },
     ...NAMES_OF_ALLAH.map((n) => ({
@@ -71,6 +74,7 @@ export function namesPaths(): SitemapEntry[] {
       // first — carry the demand in this tree.
       priority: NOTABLE.has(n.slug) ? 0.7 : 0.6,
       changeFrequency: "yearly" as const,
+      locales: localesOf(n.slug),
     })),
   ];
 }

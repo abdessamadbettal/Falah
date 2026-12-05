@@ -18,8 +18,10 @@ import {
   type Country,
   type Places,
 } from "./places";
+import { placeLocales } from "./place-index";
 import { MAKKAH, methodForCountry, qiblaDegrees } from "./prayer-calc";
 import { cityPath, countryPath, PLACES_REVISION, PRAYER_PATH } from "./prayer-paths";
+import type { IndexOptions } from "./seo";
 import { SITE_URL } from "./site";
 import type { SitemapEntry } from "./sitemap";
 
@@ -30,24 +32,38 @@ import type { SitemapEntry } from "./sitemap";
  * budget, and within a set this large the population really is the signal. */
 const MAJOR_CITY = 1_000_000;
 
+/** Only indexed pages, each only in the languages it is indexed in — a
+ * sitemap that lists noindexed URLs asks Google to crawl pages it has just
+ * been told to drop. See lib/place-index.ts. */
 export function countryPaths(all: Places): SitemapEntry[] {
-  return all.countries.map((c) => ({
-    path: countryPath(c.slug),
-    priority: 0.7,
-    // Honest: the timetable underneath genuinely is a different set of
-    // numbers tomorrow, which is the entire reason the page exists.
-    changeFrequency: "daily" as const,
-  }));
+  return all.countries
+    .filter((c) => all.indexedCountries.has(c.code))
+    .map((c) => ({
+      path: countryPath(c.slug),
+      priority: 0.7,
+      // Honest: the timetable underneath genuinely is a different set of
+      // numbers tomorrow, which is the entire reason the page exists.
+      changeFrequency: "daily" as const,
+      locales: placeLocales(c.code),
+    }));
 }
 
-/** Only the indexed cities — a sitemap that lists noindexed URLs asks Google
- * to crawl pages it has just been told to drop. */
 export function cityPaths(all: Places): SitemapEntry[] {
-  return all.cities.filter((city) => all.indexed.has(city.id)).map((city) => ({
-    path: cityPath(all.countryByCode.get(city.cc)?.slug ?? "", city.slug),
-    priority: city.pop >= MAJOR_CITY ? 0.7 : 0.6,
-    changeFrequency: "daily" as const,
-  }));
+  return all.cities
+    .filter((city) => all.indexed.has(city.id))
+    .map((city) => ({
+      path: cityPath(all.countryByCode.get(city.cc)?.slug ?? "", city.slug),
+      priority: city.pop >= MAJOR_CITY ? 0.7 : 0.6,
+      changeFrequency: "daily" as const,
+      locales: placeLocales(city.cc),
+    }));
+}
+
+/** Robots + hreflang for one place page: indexed only when the place is in
+ * the indexed set *and* `locale` is one its people search in. */
+export function placeIndex(locale: Locale, cc: string, indexed: boolean): IndexOptions {
+  const cluster = placeLocales(cc);
+  return { index: indexed && cluster.includes(locale), locales: cluster };
 }
 
 // ------------------------------------------------------------------- copy
