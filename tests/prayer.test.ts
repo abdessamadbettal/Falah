@@ -20,8 +20,15 @@ test("South Asia defaults to Hanafi Asr, later than the standard time", () => {
 test("Morocco uses the Habous 19° Fajr (Casablanca, 5 Dec 2026)", () => {
   const settings = settingsForCountry("MA");
   assert.equal(settings.method, "Morocco");
-  const fajr = formatTime(dayTimes({ lat: 33.59, lng: -7.62 }, DAY, settings).fajr, "Africa/Casablanca");
-  assert.equal(fajr, "06:47");
+  const fajr = dayTimes({ lat: 33.59, lng: -7.62 }, DAY, settings).fajr;
+  // 19° Fajr is 05:47Z, which is 06:47 in Morocco: outside Ramadan the country
+  // runs on UTC+1, and IANA 2026e restores +01 on 22 March 2026.
+  // Assert the instant the calculator returns, then render it at a fixed +01
+  // zone, so the host's time-zone database cannot decide whether this passes.
+  // Node 22.23.5 with ICU 78.3 reports +00 for Africa/Casablanca on this date,
+  // which contradicts the rules it ships, and that is what turned CI red.
+  assert.equal(fajr.toISOString(), "2026-12-05T05:47:00.000Z");
+  assert.equal(formatTime(fajr, "Etc/GMT-1"), "06:47");
 });
 
 test("Indonesia uses the Kemenag 20° Fajr (Jakarta)", () => {
