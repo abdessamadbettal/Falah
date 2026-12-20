@@ -4,7 +4,7 @@ import { Icon } from "@iconify/react";
 import { useMemo, useState } from "react";
 import { useDict, useLocale } from "@/components/locale";
 import { goldCls, lineCls, mutedCls, Star8, ToolShell } from "@/components/ui";
-import { bareArabic } from "@/lib/arabic";
+import { foldArabic } from "@/lib/arabic";
 import type { Grade, Hadith } from "@/lib/hadith-build";
 import type { Locale } from "@/lib/locales";
 import {
@@ -50,15 +50,16 @@ export default function HadithReader({
   const [query, setQuery] = useState("");
   const [copied, setCopied] = useState<number | null>(null);
 
-  /** Undecorated Arabic, so a search for "الصلاة" matches text written with
-   * harakat. Built once — a long kitab is 50 hadiths of two languages. */
+  /** Undecorated, folded Arabic, so a search for "الصلاة" matches text
+   * written with harakat and "انما الاعمال" matches "إِنَّمَا الأَعْمَالُ".
+   * Built once — a long kitab is 50 hadiths of two languages. */
   const haystacks = useMemo(
-    () => hadiths.map((h) => `${bareArabic(h.arabic)} ${h.translation}`.toLowerCase()),
+    () => hadiths.map((h) => `${foldArabic(h.arabic)} ${h.translation}`.toLowerCase()),
     [hadiths],
   );
 
   const needle = query.trim().toLowerCase();
-  const bare = bareArabic(needle);
+  const bare = foldArabic(needle);
   const shown = needle
     ? hadiths.filter((_, i) => haystacks[i].includes(needle) || haystacks[i].includes(bare))
     : hadiths;

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useDict } from "@/components/locale";
 import { goldCls, lineCls, mutedCls, Star8, ToolShell } from "@/components/ui";
-import { bareArabic } from "@/lib/arabic";
+import { foldArabic } from "@/lib/arabic";
 
 /** One searchable row: a collection, or a kitab inside one. Built on the
  * server so the index is exactly what the routes publish. */
@@ -40,11 +40,11 @@ export default function HadithHub({
   const [query, setQuery] = useState("");
 
   const haystacks = useMemo(
-    () => entries.map((e) => bareArabic(`${e.label} ${e.sub} ${e.alt}`).toLowerCase()),
+    () => entries.map((e) => foldArabic(`${e.label} ${e.sub} ${e.alt}`).toLowerCase()),
     [entries],
   );
 
-  const needle = bareArabic(query.trim()).toLowerCase();
+  const needle = foldArabic(query.trim()).toLowerCase();
   const results = useMemo(() => {
     if (!needle) return [];
     const hits: SearchEntry[] = [];

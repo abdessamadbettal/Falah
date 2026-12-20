@@ -20,6 +20,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   alongside daughters ('asaba ma'a al-ghayr) instead of it returning by radd
 - **White Days:** 13 Dhu al-Hijjah, a day of Tashriq on which fasting is
   forbidden, is no longer marked or exported as a recommended fast
+- **Ayah Finder:** typed Arabic now meets the Uthmani spelling: dagger alef
+  (العالمين), rasm forms (الصلاة, إبراهيم, الليل), hamza on any seat (آمنوا,
+  يسألونك) and the joined call (يا أيها). Searching a verse as typed matches
+  every word in 96% of ayahs, up from 35%
+- **Hadith search:** "انما الاعمال" now finds "إِنَّمَا الأَعْمَالُ"; hamza on
+  alef, ة and ى are folded on both sides of the comparison
 
 ### Changed
 
