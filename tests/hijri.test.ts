@@ -23,3 +23,9 @@ test("day 30 of a 29-day month does not exist", () => {
   );
   assert.ok(lengths.includes(29) && lengths.includes(30));
 });
+
+test("invalid or extreme Hijri years return null instead of throwing RangeError", () => {
+  assert.equal(hijriToGregorian({ year: Number.NaN, month: 9, day: 1 }), null);
+  assert.equal(hijriToGregorian({ year: 1_000_000, month: 9, day: 1 }), null);
+  assert.equal(hijriToGregorian({ year: 0, month: 1, day: 1 }), null);
+});
