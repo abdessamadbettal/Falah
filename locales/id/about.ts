@@ -15,6 +15,13 @@ export const about: typeof en = {
     "Semua perhitungan — waktu salat, kiblat, zakat, dan waris — dilakukan secara lokal di perangkat Anda. Apa pun yang Anda masukkan tidak dikirim ke server.",
     "Tidak perlu membuat akun, memberikan alamat email, atau membeli paket premium. Buka situs dan gunakan semua alat, semudah memakai kalkulator.",
   ],
+  resources: {
+    eyebrow: "Di luar Falah",
+    title: "Alat Islami pilihan",
+    body:
+      "Falah tidak bisa melakukan semuanya, dan ia berdiri di atas karya orang lain. Kami mengelola daftar pilihan di GitHub berisi aplikasi, API, dataset, dan font Islami gratis: sumber yang menjadi dasar Falah, serta alat yang kami rekomendasikan untuk hal yang tidak dilakukan Falah. (Daftar dalam bahasa Inggris.)",
+    cta: "Lihat daftarnya di GitHub",
+  },
   principlesEyebrow: "Berbeda Sejak Awal",
   principles: [
     {

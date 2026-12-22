@@ -15,6 +15,13 @@ export const about: typeof en = {
     "Cada cálculo (horarios de oración, qibla, zakat, herencia) se realiza localmente en tu dispositivo. Nada de lo que escribes se envía a un servidor, porque no hay ningún servidor que lo recoja.",
     "No hay cuentas que crear, ni correos electrónicos que facilitar, ni versión premium. Abre la web y todas las herramientas están ahí, sin más, como una calculadora integrada.",
   ],
+  resources: {
+    eyebrow: "Más allá de Falah",
+    title: "Herramientas islámicas recomendadas",
+    body:
+      "Falah no puede hacerlo todo y se apoya en el trabajo de otras personas. Mantenemos en GitHub una lista seleccionada de aplicaciones, API, conjuntos de datos y fuentes islámicas gratuitas: las fuentes sobre las que se construye Falah y las herramientas que recomendamos para lo que Falah no hace. (Lista en inglés.)",
+    cta: "Ver la lista en GitHub",
+  },
   principlesEyebrow: "Distinto por diseño",
   principles: [
     {

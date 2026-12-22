@@ -9,6 +9,7 @@ export const common = {
   tagline: "Your daily guide to worship and success",
   footerDua: "Open-source Islamic platform",
   footerSupport: "Support Falah",
+  footerAwesome: "Awesome Islamic Tools",
   mit: "MIT License",
   clientSide: "100% client-side",
   loading: "Loading…",

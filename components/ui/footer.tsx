@@ -7,7 +7,7 @@ import { useDict, useLocale } from "@/components/locale";
 import { Logo } from "@/components/logo";
 import { localePath } from "@/lib/locales";
 import { TOOL_CATEGORIES, TOOL_PATHS } from "@/lib/tools";
-import { GITHUB_URL } from "@/lib/site";
+import { AWESOME_LIST_URL, GITHUB_URL } from "@/lib/site";
 import { Eyebrow } from "./eyebrow";
 import { LanguageSwitcher } from "./language-switcher";
 import { Star8 } from "./star8";
@@ -109,6 +109,15 @@ export function Footer() {
               <Icon icon="ph:heart" className={`size-3.5 ${goldCls}`} />
               {d.common.footerSupport}
             </Link>
+            <a
+              href={AWESOME_LIST_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 font-medium transition-colors hover:text-emerald-700 dark:hover:text-emerald-400"
+            >
+              {d.common.footerAwesome}
+              <Icon icon="ph:arrow-up-right" className="size-3 rtl:-scale-x-100" />
+            </a>
           </span>
           <span className="inline-flex items-center gap-2">
             <Star8 className={`size-3.5 ${goldCls}`} />

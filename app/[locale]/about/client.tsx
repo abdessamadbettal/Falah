@@ -5,6 +5,7 @@ import { Contribute } from "@/components/contribute";
 import { useDict } from "@/components/locale";
 import {
   brandCls,
+  btnGhost,
   Eyebrow,
   Footer,
   Header,
@@ -14,6 +15,7 @@ import {
   StarField,
 } from "@/components/ui";
 import type { Community } from "@/lib/github";
+import { AWESOME_LIST_URL } from "@/lib/site";
 
 function Intro() {
   const d = useDict();
@@ -96,6 +98,40 @@ function Story() {
   );
 }
 
+/** Points past Falah: the curated list of other free tools and the open data
+ * Falah itself is built on. */
+function Resources() {
+  const d = useDict();
+  const r = d.about.resources;
+  return (
+    <section className="mx-auto max-w-6xl px-5 py-16 sm:py-20">
+      <Eyebrow>{r.eyebrow}</Eyebrow>
+      <Reveal>
+        <div
+          className={`mt-10 flex flex-col gap-6 rounded-3xl border ${lineCls} bg-white p-6 sm:flex-row sm:items-center sm:p-8 dark:bg-zinc-900/60`}
+        >
+          <span className="flex h-14 w-12 shrink-0 items-end justify-center rounded-t-full rounded-b-lg bg-emerald-50 pb-2.5 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400">
+            <Icon icon="ph:books-duotone" className="size-7" />
+          </span>
+          <div className="flex-1">
+            <h2 className="font-display text-2xl">{r.title}</h2>
+            <p className={`mt-2 max-w-2xl leading-relaxed ${mutedCls}`}>{r.body}</p>
+          </div>
+          <a
+            href={AWESOME_LIST_URL}
+            target="_blank"
+            rel="noreferrer"
+            className={`${btnGhost} shrink-0 self-start sm:self-center`}
+          >
+            <Icon icon="ph:github-logo" className="size-4" />
+            {r.cta}
+          </a>
+        </div>
+      </Reveal>
+    </section>
+  );
+}
+
 export default function AboutClient({ community }: { community: Community }) {
   return (
     <>
@@ -104,6 +140,7 @@ export default function AboutClient({ community }: { community: Community }) {
         <Intro />
         <Principles />
         <Story />
+        <Resources />
         <Contribute community={community} />
       </main>
       <Footer />

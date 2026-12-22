@@ -14,6 +14,11 @@ export const pageUrl = (locale: string, path = "") => `${SITE_URL}/${locale}${pa
 
 export const GITHUB_URL = "https://github.com/abdessamadbettal/falah";
 
+/** The curated list of other free Islamic tools and open data, linked from
+ * the About page and the footer. An outbound link, not a page of ours: a page
+ * mirroring the list would add a thin URL per locale. */
+export const AWESOME_LIST_URL = "https://github.com/abdessamadbettal/awesome-islamic-tools";
+
 /** Where donations toward hosting, the domain and time on Falah go, in display order: Ko-fi
  * first because visitors need no account there. Plain links on purpose — the
  * embeddable widgets load third-party scripts, and the site promises none.

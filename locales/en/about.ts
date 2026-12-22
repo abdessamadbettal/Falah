@@ -13,6 +13,13 @@ export const about = {
     "Every calculation — prayer times, Qibla, Zakat, inheritance — happens locally on your device. Nothing you type is sent to a server, because there is no server collecting it.",
     "There are no accounts to create, no emails to hand over, and no premium tier. Open the site and every tool is simply there, like a built-in calculator.",
   ],
+  resources: {
+    eyebrow: "Beyond Falah",
+    title: "Awesome Islamic Tools",
+    body:
+      "Falah can't do everything, and it stands on other people's work. We keep a curated list on GitHub of free Islamic apps, APIs, datasets and fonts: the sources Falah is built on, and the tools we recommend for what Falah doesn't do.",
+    cta: "Browse the list on GitHub",
+  },
   principlesEyebrow: "Different by Design",
   principles: [
     {
