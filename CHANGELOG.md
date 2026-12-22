@@ -11,9 +11,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Asr (madhab):** every timetable used the Shafi'i Asr, 45–70 minutes early
   for Hanafi users. Asr is now a setting, Hanafi by default in Pakistan, India,
   Bangladesh, Afghanistan and Central Asia
-- **Calculation methods:** added Morocco (Habous, Fajr 19°/Isha 17°) and
-  Tehran; Indonesia now defaults to the Kemenag 20°/18° angles, the UK to the
-  Moonsighting Committee, and Egypt's authority covers Sudan, Libya, Syria,
+- **Calculation methods:** added Morocco (Habous, Fajr 19°/Isha 17°), Oman
+  (Ministry of Awqaf, matching its printed timetable for 86 places) and Tehran; Indonesia now defaults to the Kemenag 20°/18° angles, the UK to
+  the Moonsighting Committee, and Egypt's authority covers Sudan, Libya, Syria,
   Lebanon and Iraq
 - **Inheritance:** the 'Umariyyatan (spouse + father + mother) now give the
   mother a third of the remainder, and full sisters inherit the remainder

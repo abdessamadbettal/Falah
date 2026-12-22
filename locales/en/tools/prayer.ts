@@ -2,7 +2,7 @@ export const prayer = {
   meta: {
     title: "Prayer Times Today — accurate Salah times by city",
     description:
-      "Free prayer times for any city and country: today's Fajr, Dhuhr, Asr, Maghrib and Isha with a live countdown to the next prayer, 13 calculation methods and Hanafi Asr. Private and computed in your browser — no ads, no tracking.",
+      "Free prayer times for any city and country: today's Fajr, Dhuhr, Asr, Maghrib and Isha with a live countdown to the next prayer, 14 calculation methods and Hanafi Asr. Private and computed in your browser — no ads, no tracking.",
   },
   title: "Prayer Times",
   side: "مواقيت الصلاة",
@@ -27,6 +27,7 @@ export const prayer = {
     Singapore: "Singapore, Malaysia & Indonesia",
     Turkey: "Turkey (Diyanet)",
     Morocco: "Morocco (Ministry of Habous)",
+    Oman: "Oman (Ministry of Awqaf)",
     Tehran: "Tehran (Institute of Geophysics)",
   },
   asrMethod: "Asr time",

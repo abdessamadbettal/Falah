@@ -17,6 +17,7 @@ import {
   PrayerTimes,
   Qibla,
 } from "adhan";
+import { omanTimes } from "./prayer-oman.ts";
 
 /** `satisfies`, not an annotation: the keys have to stay a literal union so
  * they line up with `Dict["tools"]["prayer"]["methods"]`. Adding a method
@@ -40,6 +41,17 @@ export const METHOD_FNS = {
     const params = CalculationMethod.Other();
     params.fajrAngle = 19;
     params.ishaAngle = 17;
+    return params;
+  },
+  /** Ministry of Awqaf and Religious Affairs: Fajr and Isha 18°, with Dhuhr,
+   * Asr and Maghrib published 5 minutes after the computed time. Muslim World
+   * League put Isha and those three ~5 minutes early. Near the places the
+   * Ministry lists, `dayTimes` uses its exact timetable from prayer-oman.ts. */
+  Oman: () => {
+    const params = CalculationMethod.Other();
+    params.fajrAngle = 18;
+    params.ishaAngle = 18;
+    params.adjustments = { ...params.adjustments, dhuhr: 5, asr: 5, maghrib: 5 };
     return params;
   },
   /** Institute of Geophysics, University of Tehran (Fajr 17.7°, Isha 14°,
@@ -71,6 +83,7 @@ const METHOD_BY_COUNTRY: Record<string, MethodKey> = {
   AE: "Dubai", QA: "Qatar", KW: "Kuwait",
   EG: "Egyptian", SD: "Egyptian", LY: "Egyptian", SY: "Egyptian", LB: "Egyptian", IQ: "Egyptian",
   MA: "Morocco",
+  OM: "Oman",
   TR: "Turkey",
   IR: "Tehran",
   PK: "Karachi", IN: "Karachi", BD: "Karachi", AF: "Karachi",
@@ -141,7 +154,9 @@ export type Place = { lat: number; lng: number };
  * instants; `formatTime` is what places them in a zone. */
 export function dayTimes(place: Place, date: Date, settings: PrayerSettings): PrayerTimes {
   const coords = new Coordinates(place.lat, place.lng);
-  return new PrayerTimes(coords, date, prayerParams(settings, coords));
+  const times = new PrayerTimes(coords, date, prayerParams(settings, coords));
+  if (settings.method !== "Oman") return times;
+  return Object.assign(times, omanTimes(place, date, settings.asr === "hanafi" ? 2 : 1));
 }
 
 /** The qibla bearing from a place, in degrees clockwise from true north. */

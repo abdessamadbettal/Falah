@@ -4,7 +4,7 @@ export const prayer: typeof en = {
   meta: {
     title: "Jadwal Salat Hari Ini — waktu salat akurat untuk kota Anda",
     description:
-      "Jadwal salat gratis untuk kota mana pun: Subuh, Zuhur, Asar, Magrib, dan Isya hari ini, hitung mundur waktu salat berikutnya, 13 metode perhitungan, dan Asar Hanafi. Privat dan dihitung di browser Anda.",
+      "Jadwal salat gratis untuk kota mana pun: Subuh, Zuhur, Asar, Magrib, dan Isya hari ini, hitung mundur waktu salat berikutnya, 14 metode perhitungan, dan Asar Hanafi. Privat dan dihitung di browser Anda.",
   },
   title: "Waktu Salat",
   side: "مواقيت الصلاة",
@@ -28,6 +28,7 @@ export const prayer: typeof en = {
     Singapore: "Singapura, Malaysia & Indonesia (Kemenag)",
     Turkey: "Turki (Diyanet)",
     Morocco: "Maroko (Kementerian Habous)",
+    Oman: "Oman (Kementerian Wakaf)",
     Tehran: "Teheran (Institut Geofisika)",
   },
   asrMethod: "Waktu Asar",
