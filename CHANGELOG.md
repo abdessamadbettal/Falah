@@ -29,6 +29,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- License: from MIT to the Islamic Software License - Permissive (ISL-P) 1.2.
+  The MIT notice for earlier work is kept in `LICENSES/MIT.txt`
 - Build: pages that were only noindex copies are no longer generated. Place
   pages are built only where indexed, and hadith chapters only in English and
   Arabic, the languages of the text. Links and the language switcher fall

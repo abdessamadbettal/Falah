@@ -95,7 +95,7 @@ export function Footer() {
           className={`mt-14 flex flex-col items-center gap-4 border-t ${lineCls} pt-8 text-xs ${mutedCls} sm:flex-row sm:justify-between`}
         >
           <span className="inline-flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-            <span>© Falah.io · {d.common.mit}</span>
+            <span>© Falah.io · {d.common.license}</span>
             <Link
               href={localePath(locale, "/about")}
               className="font-medium transition-colors hover:text-emerald-700 dark:hover:text-emerald-400"

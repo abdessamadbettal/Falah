@@ -11,7 +11,7 @@ export const common: typeof en = {
   tagline: "Tu guía diaria para la adoración y el éxito",
   footerDua: "Plataforma islámica de código abierto",
   footerSupport: "Apoya a Falah",
-  mit: "Licencia MIT",
+  license: "Licencia ISL-P",
   clientSide: "100 % en tu navegador",
   loading: "Cargando…",
   latitude: "Latitud",

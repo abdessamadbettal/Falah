@@ -28,7 +28,7 @@ Key facts:
 - All calculations (prayer times, Qibla, Zakat, inheritance, Hijri dates) run on the user's device; coordinates and financial inputs never leave the browser.
 - Hijri dates use the Umm al-Qura calendar. Prayer times and Qibla bearings use the open-source \`adhan\` astronomical library.
 - Quran text and translations come from AlQuran.cloud; hadith text and gradings from the open hadith-api dataset; mosque search from OpenStreetMap.
-- No ads, no accounts, no paywall. MIT licensed. Source code: ${GITHUB_URL}
+- No ads, no accounts, no paywall. Licensed under the Islamic Software License - Permissive (ISL-P) 1.2. Source code: ${GITHUB_URL}
 
 ## Tools
 

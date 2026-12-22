@@ -124,7 +124,7 @@ const APP_BASE = {
   operatingSystem: "Any (web browser)",
   isAccessibleForFree: true,
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-  license: "https://opensource.org/licenses/MIT",
+  license: "https://islamiclicense.org/isl-p/1.2/LICENSE.md",
   creator: { "@type": "Organization", name: "Falah.io", url: SITE_URL, sameAs: [GITHUB_URL] },
 };
 

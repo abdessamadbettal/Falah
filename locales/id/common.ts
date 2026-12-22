@@ -9,7 +9,7 @@ export const common = {
   tagline: "Panduan harian untuk ibadah dan keberhasilan",
   footerDua: "Platform Islam Open Source",
   footerSupport: "Dukung Falah",
-  mit: "Lisensi MIT",
+  license: "Lisensi ISL-P",
   clientSide: "100% berjalan di perangkat Anda",
   loading: "Memuat…",
   latitude: "Lintang",

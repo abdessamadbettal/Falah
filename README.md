@@ -13,7 +13,7 @@ No ads, no accounts, no paywall. Built as sadaqah jariyah.
 
 [![Website](https://img.shields.io/website?url=https%3A%2F%2Ffalah.io&label=falah.io&up_message=online&style=flat-square)](https://falah.io)
 [![CI](https://img.shields.io/github/actions/workflow/status/abdessamadbettal/Falah/ci.yml?branch=main&label=CI&style=flat-square)](https://github.com/abdessamadbettal/falah/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/github/license/abdessamadbettal/Falah?style=flat-square&color=0e7c59)](LICENSE)
+[![License: ISL-P 1.2](https://img.shields.io/badge/license-ISL--P%201.2-0e7c59?style=flat-square)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/abdessamadbettal/Falah?style=flat-square&color=0e7c59)](https://github.com/abdessamadbettal/falah/stargazers)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-000?style=flat-square&logo=nextdotjs)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
@@ -251,7 +251,9 @@ Donations are voluntary sadaqah and go to Falah: its servers and domain, and tim
 
 ## License
 
-The code is [MIT](LICENSE) licensed: use it, fork it, learn from it, ship your own version. The data in [Data sources](#data-sources-and-credits) stays under its own licenses.
+The code is licensed under the [Islamic Software License - Permissive (ISL-P) 1.2](LICENSE): use it, fork it, learn from it, ship your own version, as long as it is kept away from what Sections 4 and 5 rule out, among them riba, gambling, alcohol, pornography and oppression.
+
+Falah was first published under MIT, and that [notice](LICENSES/MIT.txt) is kept for the work contributed under it. The data in [Data sources](#data-sources-and-credits) stays under its own licenses.
 
 <div align="center">
 <br>

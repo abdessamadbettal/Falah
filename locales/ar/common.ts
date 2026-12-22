@@ -11,7 +11,7 @@ export const common: typeof en = {
   tagline: "دليلك اليومي للطاعة والنجاح",
   footerDua: "منصة إسلامية مفتوحة المصدر",
   footerSupport: "ادعم فلاح",
-  mit: "رخصة MIT",
+  license: "رخصة ISL-P",
   clientSide: "يعمل بالكامل على جهازك",
   loading: "جارٍ التحميل…",
   latitude: "خط العرض",
