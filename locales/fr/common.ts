@@ -8,6 +8,7 @@ export const common = {
   langAria: "Changer de langue",
   tagline: "Votre guide quotidien pour l'adoration et le succès",
   footerDua: "Plateforme islamique open source",
+  footerSupport: "Soutenir Falah",
   mit: "Licence MIT",
   clientSide: "100% côté client",
   loading: "Chargement…",

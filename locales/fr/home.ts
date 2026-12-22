@@ -60,6 +60,9 @@ export const home = {
     { key: "share", icon: "ph:megaphone", label: "Partager le projet avec d'autres" },
   ],
   shareCopied: "Lien copié",
+  supportTitle: "Si vous le trouvez utile, soutenez-le, même modestement",
+  supportP:
+    "Falah est gratuit, sans publicité ni abonnement, et il est construit sur du temps et des efforts personnels. Votre soutien couvre les serveurs et le nom de domaine, et libère du temps pour continuer à l'améliorer et à ajouter de nouveaux outils. Si Falah vous est utile, votre soutien — même modeste — a un grand impact. Qu'Allah vous bénisse.",
   contributorsTitle: "Les mains derrière Falah",
   contributorsP:
     "Nous demandons à Allah d'accepter chaque effort dans ce dépôt comme une charité continue et un savoir bénéfique.",

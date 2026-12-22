@@ -10,6 +10,7 @@ export const common: typeof en = {
   langAria: "Cambiar de idioma",
   tagline: "Tu guía diaria para la adoración y el éxito",
   footerDua: "Plataforma islámica de código abierto",
+  footerSupport: "Apoya a Falah",
   mit: "Licencia MIT",
   clientSide: "100 % en tu navegador",
   loading: "Cargando…",

@@ -242,7 +242,12 @@ The project will stay free, open source, ad-free and without a premium tier. If 
 
 - ⭐ star the repo, which helps other Muslims find it on GitHub
 - share a tool with someone who needs it
-- cover hosting and domain costs on [Ko-fi](https://ko-fi.com/abdessamadbettal)
+- support the work: donations cover hosting and the domain, and give time to keep building Falah:
+  - [GitHub Sponsors](https://github.com/sponsors/abdessamadbettal): monthly or one-time
+  - [Ko-fi](https://ko-fi.com/abdessamadbettal): one-time, by card or PayPal
+  - [PayPal](https://paypal.me/abdessamadbettal)
+
+Donations are voluntary sadaqah and go to Falah: its servers and domain, and time to maintain and improve it. They are **not** for Zakat: a website is not one of the eight categories of Zakat recipients (At-Tawbah 9:60), so please give your Zakat to those in need.
 
 ## License
 

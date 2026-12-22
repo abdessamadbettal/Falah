@@ -14,6 +14,21 @@ export const pageUrl = (locale: string, path = "") => `${SITE_URL}/${locale}${pa
 
 export const GITHUB_URL = "https://github.com/abdessamadbettal/falah";
 
+/** Where donations toward hosting, the domain and time on Falah go, in display order: Ko-fi
+ * first because visitors need no account there. Plain links on purpose — the
+ * embeddable widgets load third-party scripts, and the site promises none.
+ * Keep in step with .github/FUNDING.yml. */
+export const DONATE_LINKS = [
+  { key: "kofi", label: "Ko-fi", icon: "ph:coffee", url: "https://ko-fi.com/abdessamadbettal" },
+  {
+    key: "github",
+    label: "GitHub Sponsors",
+    icon: "ph:github-logo",
+    url: "https://github.com/sponsors/abdessamadbettal",
+  },
+  { key: "paypal", label: "PayPal", icon: "ph:paypal-logo", url: "https://paypal.me/abdessamadbettal" },
+] as const;
+
 /** Google Analytics measurement ID. Set NEXT_PUBLIC_GA_ID to override per
  * deploy, or leave the default. Empty string disables analytics entirely. */
 export const GA_ID = process.env.NEXT_PUBLIC_GA_ID ?? "";

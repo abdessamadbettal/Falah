@@ -61,6 +61,9 @@ export const home: typeof en = {
     { key: "share", icon: "ph:megaphone", label: "Bagikan proyek ini" },
   ],
   shareCopied: "Tautan disalin",
+  supportTitle: "Jika bermanfaat bagi Anda, dukunglah walau sedikit",
+  supportP:
+    "Falah gratis, tanpa iklan dan tanpa langganan, dan dibangun dengan waktu serta tenaga pribadi. Dukungan Anda menutup biaya server dan domain, sekaligus memberi waktu untuk terus mengembangkannya dan menambah alat baru. Jika Falah bermanfaat bagi Anda, dukungan Anda — sekecil apa pun — berdampak besar. Semoga Allah memberkahi Anda.",
   contributorsTitle: "Orang-orang di balik Falah",
   contributorsP:
     "Kami memohon kepada Allah agar setiap upaya dalam repositori ini diterima sebagai sedekah jariyah dan ilmu yang bermanfaat.",

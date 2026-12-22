@@ -62,6 +62,9 @@ export const home = {
     { key: "share", icon: "ph:megaphone", label: "Share the project with others" },
   ],
   shareCopied: "Link copied",
+  supportTitle: "If you find it useful, support it, even a little",
+  supportP:
+    "Falah is free, with no ads and no subscriptions, and it is built with personal time and effort. Your support covers the servers and domain, and frees up time to keep improving it and adding new tools. If you've found Falah useful, your support — even a little — makes a big difference. May Allah bless you.",
   contributorsTitle: "The hands behind Falah",
   contributorsP:
     "We ask Allah to accept every effort in this repository as an ongoing charity and beneficial knowledge.",

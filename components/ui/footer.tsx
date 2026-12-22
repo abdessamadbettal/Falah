@@ -102,6 +102,13 @@ export function Footer() {
             >
               {d.common.nav.about}
             </Link>
+            <Link
+              href={`${localePath(locale)}/#support`}
+              className="inline-flex items-center gap-1 font-medium transition-colors hover:text-emerald-700 dark:hover:text-emerald-400"
+            >
+              <Icon icon="ph:heart" className={`size-3.5 ${goldCls}`} />
+              {d.common.footerSupport}
+            </Link>
           </span>
           <span className="inline-flex items-center gap-2">
             <Star8 className={`size-3.5 ${goldCls}`} />

@@ -16,6 +16,7 @@ import {
   StarField,
 } from "@/components/ui";
 import type { Community, Contributor } from "@/lib/github";
+import { DONATE_LINKS } from "@/lib/site";
 
 /** Where each way to help actually lands. Keyed off `contributions[].key` in
  * the dictionaries; `share` has no URL because it opens the share sheet. */
@@ -123,6 +124,42 @@ function Vitals({ community }: { community: Community }) {
   );
 }
 
+/** A quiet card, never a popup: what the money is for and where to give it.
+ * No pressure and no promised reward. */
+function Support() {
+  const d = useDict();
+  return (
+    <Reveal className="mt-10">
+      <div
+        id="support"
+        className={`scroll-mt-24 flex flex-col gap-6 rounded-3xl border ${lineCls} bg-white px-6 py-7 sm:px-8 lg:flex-row lg:items-center lg:justify-between dark:bg-zinc-900/60`}
+      >
+        <div className="max-w-xl">
+          <h3 className="inline-flex items-center gap-2.5 font-display text-xl sm:text-2xl">
+            <Icon icon="ph:heart" className={`size-5 shrink-0 ${goldCls}`} />
+            {d.home.supportTitle}
+          </h3>
+          <p className={`mt-2 text-sm leading-relaxed ${mutedCls}`}>{d.home.supportP}</p>
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-3">
+          {DONATE_LINKS.map((link, i) => (
+            <a
+              key={link.key}
+              href={link.url}
+              target="_blank"
+              rel="noreferrer"
+              className={i === 0 ? btnPrimary : btnGhost}
+            >
+              <Icon icon={link.icon} className="size-4" />
+              {link.label}
+            </a>
+          ))}
+        </div>
+      </div>
+    </Reveal>
+  );
+}
+
 /** The closing invitation, shared by the home and About pages: why to help,
  * the concrete ways to do it, and the people who already did. */
 export function Contribute({ community }: { community: Community }) {
@@ -196,6 +233,8 @@ export function Contribute({ community }: { community: Community }) {
             </li>
           ))}
         </ul>
+
+        <Support />
 
         {/* the colonnade */}
         <Reveal className="mt-12">
