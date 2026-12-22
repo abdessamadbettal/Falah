@@ -17,7 +17,7 @@
  * the client render card labels (translit + Arabic) and the
  * /quran/surah/<slug>#ayah-<a-1> deep link straight from the result. */
 
-import { HARAKAT, NOISE } from "./arabic";
+import { NOISE, quranSearchKey, quranWordForms } from "./arabic";
 import { surahByNumber, type SurahMeta } from "./quran-meta";
 
 export type SearchRow = {
@@ -40,24 +40,15 @@ export type SearchHit = {
   surah: SurahMeta;
 };
 
-/** Uthmani spellings that a person typing won't use. ٱ (U+0671, alef wasla)
- * is NOT in HARAKAT, so the fold — not the harakat strip — is what catches
- * it. Applied after the strip so marks are gone before we merge letters. */
-const FOLD: Array<[RegExp, string]> = [
-  [/[\u0623\u0625\u0622\u0671]/g, "ا"],
-  [/ة/g, "ه"],
-  [/ى/g, "ي"],
-];
-
 /** Bump for rows containing the whole query as a phrase. Capped at 1.0 so it
  * never outranks an all-tokens match, only separates it from a scattered one. */
 const PHRASE_BONUS = 0.15;
 
 type PreparedRow = {
   row: SearchRow;
-  /** searchArabic(t) — what query text is compared against. */
-  text: string;
-  /** The words of `text`, for O(1) containment checks. */
+  /** quranWordForms of each ayah word, in order — for the phrase check. */
+  words: string[][];
+  /** Every single-word form in `words`, for O(1) containment checks. */
   tokens: Set<string>;
 };
 
@@ -65,12 +56,39 @@ type PreparedRow = {
  * network error doesn't poison the module for the tab's whole lifetime. */
 let indexCache: Promise<PreparedRow[]> | null = null;
 
-/** The same folding a reader would apply: no BOM/tatweel/harakat, أإآٱ→ا,
- * ة→ه, ى→ي, whitespace collapsed. Mirrors bareArabic's semantics. */
-function searchArabic(text: string): string {
-  let t = text.replace(NOISE, "").replace(HARAKAT, "");
-  for (const [re, to] of FOLD) t = t.replace(re, to);
-  return t.replace(/\s+/g, " ").trim();
+/** Fold an ayah into the per-word forms a typed query is compared against.
+ * The rasm spells many words differently from how they are typed (العلمين,
+ * الصلوة, إبرهم, ءامنوا, يأيها), so each word keeps every typed spelling it
+ * can stand for — see quranWordForms. */
+function prepare(row: SearchRow, seen: Map<string, string[]>): PreparedRow {
+  const words: string[][] = [];
+  for (const word of row.t.replace(NOISE, "").trim().split(/\s+/)) {
+    let forms = seen.get(word);
+    if (!forms) seen.set(word, (forms = quranWordForms(word)));
+    if (forms.length) words.push(forms);
+  }
+  const tokens = new Set<string>();
+  for (const forms of words) for (const form of forms) for (const token of form.split(" ")) tokens.add(token);
+  return { row, words, tokens };
+}
+
+/** Do the query words appear as a run of ayah words starting at word `w`?
+ * A two-word form (يا أيها) has to match two query words in a row. */
+function phraseAt(words: string[][], w: number, query: string[], q: number): boolean {
+  if (q === query.length) return true;
+  if (w === words.length) return false;
+  for (const form of words[w]) {
+    const parts = form.split(" ");
+    if (parts.every((part, i) => query[q + i] === part) && phraseAt(words, w + 1, query, q + parts.length)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function hasPhrase(words: string[][], query: string[]): boolean {
+  for (let w = 0; w < words.length; w++) if (phraseAt(words, w, query, 0)) return true;
+  return false;
 }
 
 function loadIndex(): Promise<PreparedRow[]> {
@@ -79,12 +97,11 @@ function loadIndex(): Promise<PreparedRow[]> {
       if (!res.ok) throw new Error(`quran-search: HTTP ${res.status}`);
       return res.json() as Promise<SearchRow[]>;
     })
-    .then((rows) =>
-      rows.map((row) => {
-        const text = searchArabic(row.t);
-        return { row, text, tokens: new Set(text.split(" ")) };
-      }),
-    )
+    .then((rows) => {
+      // About 19,000 distinct words across the 6,236 ayahs: fold each once.
+      const seen = new Map<string, string[]>();
+      return rows.map((row) => prepare(row, seen));
+    })
     .catch((err) => {
       indexCache = null;
       throw err;
@@ -94,14 +111,14 @@ function loadIndex(): Promise<PreparedRow[]> {
 /** Rank the top `k` ayahs for a query. Async only because the index may still
  * be loading; the client component debounces keystrokes and awaits this. */
 export async function searchAyahs(query: string, k = 8): Promise<SearchHit[]> {
-  const normalized = searchArabic(query);
+  const normalized = quranSearchKey(query);
   if (!normalized) return [];
 
   const queryTokens = normalized.split(" ");
   const total = queryTokens.length;
 
   const hits: SearchHit[] = [];
-  for (const { row, text, tokens } of await loadIndex()) {
+  for (const { row, words, tokens } of await loadIndex()) {
     let matched = 0;
     for (const token of queryTokens) {
       if (tokens.has(token)) matched += 1;
@@ -109,7 +126,7 @@ export async function searchAyahs(query: string, k = 8): Promise<SearchHit[]> {
     if (!matched) continue;
 
     let confidence = matched / total;
-    if (text.includes(normalized)) confidence = Math.min(1, confidence + PHRASE_BONUS);
+    if (matched === total && hasPhrase(words, queryTokens)) confidence = Math.min(1, confidence + PHRASE_BONUS);
     const surah = surahByNumber(row.s);
     if (!surah) throw new Error(`quran-search: no surah ${row.s}`);
     hits.push({ row, confidence, surah });
