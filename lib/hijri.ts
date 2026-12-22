@@ -120,14 +120,27 @@ export function addDays(date: Date, days: number): Date {
  * (e.g. day 30 of a 29-day month).
  */
 export function hijriToGregorian(h: HijriDate): Date | null {
-  if (h.day < 1 || h.day > 30 || h.month < 1 || h.month > 12) return null;
+  if (
+    !Number.isInteger(h.year) ||
+    !Number.isInteger(h.month) ||
+    !Number.isInteger(h.day) ||
+    h.year < 1 ||
+    h.day < 1 ||
+    h.day > 30 ||
+    h.month < 1 ||
+    h.month > 12
+  ) {
+    return null;
+  }
   const epoch = utcNoon(622, 6, 19);
   const estimatedDays = Math.floor(
     (h.year - 1) * 354.36667 + (h.month - 1) * 29.53 + (h.day - 1),
   );
   const estimate = addDays(epoch, estimatedDays);
+  if (Number.isNaN(estimate.getTime())) return null;
   for (let offset = -60; offset <= 60; offset++) {
     const candidate = addDays(estimate, offset);
+    if (Number.isNaN(candidate.getTime())) continue;
     const p = hijriFromGregorian(candidate);
     if (p.year === h.year && p.month === h.month && p.day === h.day) {
       return candidate;
