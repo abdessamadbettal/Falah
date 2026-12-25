@@ -2,7 +2,7 @@ export const prayer = {
   meta: {
     title: "Horaires de Prière Aujourd'hui — heures de Salat précises par ville",
     description:
-      "Horaires de prière gratuits pour n'importe quelle ville et pays : Fajr, Dhohr, Asr, Maghrib et Icha d'aujourd'hui avec un compte à rebours en direct jusqu'à la prochaine prière, 13 méthodes de calcul et l'Asr hanafite. Privé et calculé dans votre navigateur — sans pubs, sans suivi.",
+      "Horaires de prière gratuits pour n'importe quelle ville et pays : Fajr, Dhohr, Asr, Maghrib et Icha d'aujourd'hui avec un compte à rebours en direct jusqu'à la prochaine prière, 14 méthodes de calcul et l'Asr hanafite. Privé et calculé dans votre navigateur — sans pubs, sans suivi.",
   },
   title: "Horaires de Prière",
   side: "مواقيت الصلاة",
@@ -27,6 +27,7 @@ export const prayer = {
     Singapore: "Singapour, Malaisie et Indonésie",
     Turkey: "Turquie (Diyanet)",
     Morocco: "Maroc (ministère des Habous)",
+    Oman: "Oman (ministère des Awqaf)",
     Tehran: "Téhéran (Institut de géophysique)",
   },
   asrMethod: "Heure du Asr",

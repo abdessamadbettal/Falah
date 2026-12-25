@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dayTimes, formatTime, settingsForCountry } from "../lib/prayer-calc.ts";
+import { PRAYER_ORDER, dayTimes, formatTime, settingsForCountry } from "../lib/prayer-calc.ts";
 import { placeLocales } from "../lib/place-index.ts";
 
 const DAY = new Date(2026, 11, 5);
@@ -29,6 +29,41 @@ test("Morocco uses the Habous 19° Fajr (Casablanca, 5 Dec 2026)", () => {
   // which contradicts the rules it ships, and that is what turned CI red.
   assert.equal(fajr.toISOString(), "2026-12-05T05:47:00.000Z");
   assert.equal(formatTime(fajr, "Etc/GMT-1"), "06:47");
+});
+
+test("Oman matches the Ministry of Awqaf timetable (Muscat, Salalah, Sohar)", () => {
+  const settings = settingsForCountry("OM");
+  assert.deepEqual(settings, { method: "Oman", asr: "standard" });
+  // Read from https://www.mara.gov.om/arabic/calendar_page4.asp for 22 June and
+  // 22 December 2026. The coordinates are GeoNames', as the city pages use
+  // them, not the Ministry's own points: the times have to match all the same.
+  const muscat = { lat: 23.5841, lng: 58.4078 };
+  const salalah = { lat: 17.0151, lng: 54.0924 };
+  const sohar = { lat: 24.3475, lng: 56.7094 };
+  const june = new Date(2026, 5, 22);
+  const december = new Date(2026, 11, 22);
+  const published = [
+    { place: muscat, day: june, times: "03:54 05:21 12:14 15:31 19:01 20:24" },
+    { place: salalah, day: june, times: "04:30 05:51 12:31 15:55 19:05 20:22" },
+    { place: sohar, day: june, times: "03:57 05:26 12:20 15:40 19:09 20:33" },
+    { place: muscat, day: december, times: "05:24 06:45 12:10 15:11 17:31 18:46" },
+    { place: salalah, day: december, times: "05:31 06:49 12:27 15:37 18:00 19:13" },
+    { place: sohar, day: december, times: "05:31 06:53 12:16 15:15 17:35 18:51" },
+  ];
+  for (const { place, day, times } of published) {
+    const actual = dayTimes(place, day, settings);
+    // Oman is UTC+4 all year; Etc/GMT-4 is the fixed zone for that.
+    const shown = PRAYER_ORDER.map((key) => formatTime(actual[key], "Etc/GMT-4")).join(" ");
+    assert.equal(shown, times);
+  }
+});
+
+test("The Oman method still works away from the Ministry's places", () => {
+  // Doha is outside every table, so the times are computed for Doha itself.
+  const times = dayTimes({ lat: 25.2854, lng: 51.531 }, DAY, { method: "Oman", asr: "standard" });
+  const muscat = dayTimes({ lat: 23.5841, lng: 58.4078 }, DAY, settingsForCountry("OM"));
+  const later = (times.dhuhr.getTime() - muscat.dhuhr.getTime()) / 60_000;
+  assert.ok(later > 25 && later < 29, `Doha noon is ${later} min after Muscat`);
 });
 
 test("Indonesia uses the Kemenag 20° Fajr (Jakarta)", () => {

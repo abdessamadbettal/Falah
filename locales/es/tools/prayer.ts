@@ -4,7 +4,7 @@ export const prayer: typeof en = {
   meta: {
     title: "Horarios de oración hoy — horas exactas del salat por ciudad",
     description:
-      "Horarios de oración gratis para cualquier ciudad y país: Fajr, Dhuhr, Asr, Maghrib e Isha de hoy, con cuenta atrás en directo hasta la próxima oración, 13 métodos de cálculo y Asr hanafí. Privado y calculado en tu navegador: sin anuncios, sin rastreo.",
+      "Horarios de oración gratis para cualquier ciudad y país: Fajr, Dhuhr, Asr, Maghrib e Isha de hoy, con cuenta atrás en directo hasta la próxima oración, 14 métodos de cálculo y Asr hanafí. Privado y calculado en tu navegador: sin anuncios, sin rastreo.",
   },
   title: "Horarios de oración",
   side: "مواقيت الصلاة",
@@ -29,6 +29,7 @@ export const prayer: typeof en = {
     Singapore: "Singapur, Malasia e Indonesia",
     Turkey: "Turquía (Diyanet)",
     Morocco: "Marruecos (Ministerio de Habous)",
+    Oman: "Omán (Ministerio de Awqaf)",
     Tehran: "Teherán (Instituto de Geofísica)",
   },
   asrMethod: "Hora del Asr",
