@@ -89,5 +89,5 @@ export const quranBrowse: typeof en = {
   pageOfSurah: (n: number) => `الصفحة ${n}`,
   surahsOnThisPage: "السور في هذه الصفحة",
   startsAt: "تبدأ عند",
-  ayahCount: (n: number) => `${n} آية`,
+  ayahCount: (n: number) => (n === 1 ? "آية واحدة" : n === 2 ? "آيتان" : n <= 10 ? `${n} آيات` : `${n} آية`),
 };

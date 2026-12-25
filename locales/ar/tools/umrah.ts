@@ -15,7 +15,7 @@ export const umrah = {
   step: "خطوة",
   nextStep: "الخطوة التالية",
   prevStep: "السابق",
-  loading3d: "جاري تحميل التجربة ثلاثية الأبعاد...",
+  loading3d: "جارٍ تحميل التجربة ثلاثية الأبعاد…",
   dragToRotate: "اسحب لتدوير الكعبة",
   
   // Phase 2: Umrah Stages
