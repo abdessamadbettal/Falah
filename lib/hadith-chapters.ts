@@ -1,6 +1,6 @@
 /** Chapter (kitab) titles for every hadith collection Falah publishes.
  *
- * GENERATED — do not edit by hand. Run `node scripts/build-hadith-chapters.mjs`
+ * GENERATED — do not edit by hand. Run `node scripts/build-hadith-chapters.ts`
  * to rebuild, which re-verifies the numbering against both upstream datasets.
  *
  * Committed rather than fetched for the same reason lib/quran-meta.ts is:

@@ -5,7 +5,7 @@
  * from disk once per process and sliced in memory from then on — the same
  * shape as lib/quran-build.ts, for the same reason.
  *
- * Data: GeoNames (CC BY 4.0), reduced by scripts/fetch-cities.mjs. */
+ * Data: GeoNames (CC BY 4.0), reduced by scripts/fetch-cities.ts. */
 
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -110,7 +110,7 @@ async function load(): Promise<Places> {
     throw new Error(
       `Place data: could not read ${CACHE}. The /prayer-times country and city ` +
         `routes are prerendered, so the build needs .cities-cache/ populated — run ` +
-        `"node scripts/fetch-cities.mjs" (npm does this for you as prebuild).`,
+        `"node scripts/fetch-cities.ts" (npm does this for you as prebuild).`,
     );
   }
 

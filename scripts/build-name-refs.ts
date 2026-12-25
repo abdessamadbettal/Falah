@@ -21,7 +21,7 @@
  * Al-Muqaddim reach the famous list through at-Tirmidhi's narration, not
  * through the Quran, and the pages say so rather than hiding it.
  *
- *   node scripts/build-name-refs.mjs
+ *   node scripts/build-name-refs.ts
  */
 
 import { readFile, writeFile } from "node:fs/promises";
@@ -42,7 +42,7 @@ const HARAKAT = /[ؐ-ًؚ-ٰٟۖ-ۭ࣓-ࣿ]/g;
 const NOISE = /[﻿ـ]/g;
 
 /** Undecorated Arabic with the alef and ya variants folded together. */
-function normalize(text) {
+function normalize(text: string): string {
   return text
     .replace(NOISE, "")
     .replace(HARAKAT, "")
@@ -54,7 +54,7 @@ function normalize(text) {
 }
 
 /** The basmala is four words; Al-Fatiha counts it as its own verse. */
-function stripBasmala(text, surah, ayah) {
+function stripBasmala(text: string, surah: number, ayah: number): string {
   if (ayah !== 1 || surah === 1) return text;
   const words = text.replace(NOISE, "").trim().split(/\s+/);
   return normalize(words[0] ?? "") === "بسم" ? words.slice(4).join(" ") : text;
@@ -62,7 +62,7 @@ function stripBasmala(text, surah, ayah) {
 
 /** Particles that attach to the front of a word and are not part of it.
  * Order matters: the article goes last, so وبالحق reduces to حق. */
-function stripPrefixes(word) {
+function stripPrefixes(word: string): string {
   let w = word;
   for (const p of ["و", "ف", "ب", "ك", "ل"]) {
     if (w.startsWith(p) && w.length > p.length + 2) w = w.slice(p.length);
@@ -73,7 +73,7 @@ function stripPrefixes(word) {
 
 /** A matcher for one name's core word, with every written alef optional so
  * the dagger-alef spellings in the mushaf still match. */
-function matcher(core) {
+function matcher(core: string): RegExp {
   const pattern = core
     .split("")
     .map((c) => (c === "ا" ? "ا?" : c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")))
@@ -84,9 +84,13 @@ function matcher(core) {
 // ------------------------------------------------------------------ build
 
 const raw = await readFile(CACHE, "utf8").catch(() => {
-  throw new Error("Run `node scripts/fetch-quran.mjs` first — this reads .quran-cache/.");
+  throw new Error("Run `node scripts/fetch-quran.ts` first — this reads .quran-cache/.");
 });
-const quran = JSON.parse(raw);
+type QuranEdition = {
+  data: { surahs: { number: number; ayahs: { numberInSurah: number; text: string }[] }[] };
+};
+
+const quran = JSON.parse(raw) as QuranEdition;
 
 const verses = quran.data.surahs.flatMap((s) =>
   s.ayahs.map((a) => {
@@ -106,13 +110,15 @@ if (entries.length !== 99) {
   throw new Error(`expected 99 names in lib/names.ts, matched ${entries.length}`);
 }
 
-const out = {};
+type NameHits = { translit: string; total: number; refs: [surah: number, ayah: number][] };
+
+const out: Record<string, NameHits> = {};
 let attested = 0;
 
 for (const [, arabic, translit, slug] of entries) {
   const full = normalize(arabic);
   const words = full.split(" ");
-  let hits;
+  let hits: typeof verses;
 
   if (words.length > 1) {
     // "مالك الملك", "ذو الجلال والإكرام" — a phrase only means the name when
@@ -134,7 +140,7 @@ for (const [, arabic, translit, slug] of entries) {
   };
 }
 
-function matcherPhrase(full) {
+function matcherPhrase(full: string): RegExp {
   const pattern = full
     .split("")
     .map((c) =>

@@ -128,7 +128,7 @@ export function NameCrumbs({ locale, word }: { locale: Locale; word: string }) {
  * This is the part of the page that cannot be written from a template: the
  * ayat differ for every name, they are the evidence for what the name means,
  * and each one links into the Quran reader. Every reference here is checked
- * against the Arabic text at build time by scripts/verify-name-refs.mjs. */
+ * against the Arabic text at build time by scripts/verify-name-refs.ts. */
 export function NameVerses({
   locale,
   word,

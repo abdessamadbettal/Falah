@@ -4,7 +4,7 @@
  * Hardcoded for the same reason lib/quran-meta.ts is: these are the URLs. A
  * collection's slug and a chapter's number decide where a page lives, and
  * neither may shift because an upstream dataset changed its spelling. The
- * texts still come from the cache built by scripts/fetch-hadith.mjs; only the
+ * texts still come from the cache built by scripts/fetch-hadith.ts; only the
  * skeleton lives here.
  *
  * `key` is the join to everything else: the .hadith-cache/<key>/ directory

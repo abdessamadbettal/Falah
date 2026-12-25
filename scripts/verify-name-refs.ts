@@ -16,21 +16,24 @@
  * at-Tirmidhi's narration rather than through the Quran, and the pages say so
  * plainly instead of quietly attaching a verse that does not contain them.
  *
- *   node scripts/verify-name-refs.mjs
+ *   node scripts/verify-name-refs.ts
  */
 
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { loadNames, loadVerses, verseHasName } from "./lib-name-match.mjs";
+import { loadNames, loadVerses, verseHasName } from "./lib-name-match.ts";
 
 const REFS = join(process.cwd(), "lib", "name-refs.json");
 
-const refs = JSON.parse(await readFile(REFS, "utf8"));
+/** slug → curated [surah, ayah] citations. */
+type NameRefs = Record<string, [surah: number, ayah: number][] | undefined>;
+
+const refs = JSON.parse(await readFile(REFS, "utf8")) as NameRefs;
 const names = await loadNames();
 const verses = await loadVerses();
 
 const at = new Map(verses.map((v) => [`${v.surah}:${v.ayah}`, v]));
-const problems = [];
+const problems: string[] = [];
 let cited = 0;
 let attested = 0;
 

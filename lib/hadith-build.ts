@@ -1,7 +1,7 @@
 /** Reads the hadith cache that `npm run prebuild` writes.
  *
  * The site is a static export, so every collection, chapter and hadith route
- * is rendered to HTML during `next build`. scripts/fetch-hadith.mjs has
+ * is rendered to HTML during `next build`. scripts/fetch-hadith.ts has
  * already split the ten collections into one file per chapter, which is what
  * makes that affordable: a route parses its own 20 KB–600 KB chapter instead
  * of an 11 MB collection, and the ~11 build workers stay small.
@@ -50,7 +50,7 @@ const MISSING = (what: string) =>
   new Error(
     `Hadith build data: ${what} is not in .hadith-cache/. The /hadith routes are ` +
       `prerendered, so the build needs the cache populated — run ` +
-      `"node scripts/fetch-hadith.mjs" (npm does this for you as prebuild).`,
+      `"node scripts/fetch-hadith.ts" (npm does this for you as prebuild).`,
   );
 
 async function readJson<T>(...segments: string[]): Promise<T | null> {

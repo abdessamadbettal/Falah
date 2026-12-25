@@ -8,7 +8,7 @@
  * match, and cheap enough to run on every keystroke because the 6,236 rows
  * are normalized once at first load.
  *
- * The index rows come from scripts/build-quran-search-index.mjs and keep the
+ * The index rows come from scripts/build-quran-search-index.ts and keep the
  * raw Uthmani text — BOM, tatweel and harakat are stripped here at match
  * time, so display code can keep showing the decorated text.
  *

@@ -18,6 +18,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { inflateRawSync } from "node:zlib";
+import type { City, Country } from "../lib/places.ts";
 
 const DUMP = "https://download.geonames.org/export/dump";
 const DIR = join(process.cwd(), ".cities-cache");
@@ -37,7 +38,9 @@ const POPULATION_FLOOR = 100_000;
 
 // ------------------------------------------------------------------ fetch
 
-async function cached(name, url, binary = false) {
+async function cached(name: string, url: string): Promise<string>;
+async function cached(name: string, url: string, binary: true): Promise<Buffer>;
+async function cached(name: string, url: string, binary = false): Promise<string | Buffer> {
   const file = join(DIR, name);
   try {
     return await readFile(file, binary ? null : "utf8");
@@ -60,7 +63,7 @@ async function cached(name, url, binary = false) {
  * its own — archives that stream their output leave the sizes there zeroed
  * and put the real ones in a trailing data descriptor. The central directory
  * always has them. */
-function unzip(buf, wanted) {
+function unzip(buf: Buffer, wanted: string): string {
   // End of central directory: fixed 22-byte record, possibly followed by a
   // comment, so scan backwards for the signature.
   let eocd = buf.length - 22;
@@ -93,14 +96,14 @@ function unzip(buf, wanted) {
 // ------------------------------------------------------------------ slugs
 
 /** Latin-1 letters GeoNames' own transliteration leaves in place. */
-const FOLD = { æ: "ae", œ: "oe", ø: "o", đ: "d", ð: "d", þ: "th", ß: "ss", ł: "l", ħ: "h", ŋ: "ng" };
+const FOLD: Record<string, string> = { æ: "ae", œ: "oe", ø: "o", đ: "d", ð: "d", þ: "th", ß: "ss", ł: "l", ħ: "h", ŋ: "ng" };
 
 /** A URL segment: lowercase ASCII, words joined by single hyphens.
  *
  * Slugs are the permanent public identity of a page — "casablanca" has to
  * keep meaning the same city across every rebuild — so this only ever folds
  * characters away, and never depends on the machine's locale. */
-function slugify(s) {
+function slugify(s: string): string {
   return s
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
@@ -119,7 +122,7 @@ const zip = await cached("cities15000.zip", `${DUMP}/cities15000.zip`, true);
 const admin1Raw = await cached("admin1CodesASCII.txt", `${DUMP}/admin1CodesASCII.txt`);
 
 // "US.IL\tIllinois\tIllinois\t4896861" — keyed by "<country>.<admin1 code>".
-const regions = new Map();
+const regions = new Map<string, string>();
 for (const line of admin1Raw.split("\n")) {
   const [key, name] = line.split("\t");
   if (key && name) regions.set(key, name);
@@ -127,7 +130,7 @@ for (const line of admin1Raw.split("\n")) {
 
 // The dump's untagged `alternatenames` column is deliberately unused: the
 // Arabic and French names come from lib/city-names.json, which is built from
-// the language-tagged dump by scripts/build-city-names.mjs.
+// the language-tagged dump by scripts/build-city-names.ts.
 const COLUMNS = {
   id: 0, name: 1, ascii: 2, lat: 4, lng: 5,
   country: 8, admin1: 10, population: 14, timezone: 17,
@@ -138,7 +141,7 @@ const rows = unzip(zip, "cities15000.txt")
   .filter(Boolean)
   .map((line) => line.split("\t"));
 
-const byCountry = new Map();
+const byCountry = new Map<string, string[][]>();
 for (const row of rows) {
   const code = row[COLUMNS.country];
   if (!code) continue;
@@ -148,9 +151,9 @@ for (const row of rows) {
 }
 
 const countryName = new Intl.DisplayNames(["en"], { type: "region" });
-const countries = [];
-const cities = [];
-const countrySlugs = new Set();
+const countries: Country[] = [];
+const cities: City[] = [];
+const countrySlugs = new Set<string>();
 
 for (const [code, all] of [...byCountry].sort(([a], [b]) => a.localeCompare(b))) {
   all.sort((a, b) => Number(b[COLUMNS.population]) - Number(a[COLUMNS.population]));
@@ -168,8 +171,8 @@ for (const [code, all] of [...byCountry].sort(([a], [b]) => a.localeCompare(b)))
   if (countrySlugs.has(slug)) slug = `${slug}-${code.toLowerCase()}`;
   countrySlugs.add(slug);
 
-  const taken = new Map();
-  const kept = [];
+  const taken = new Map<string, boolean>();
+  const kept: City[] = [];
 
   for (const row of keep) {
     const region = regions.get(`${code}.${row[COLUMNS.admin1]}`) ?? "";

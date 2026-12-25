@@ -20,12 +20,15 @@ const DIR = join(process.cwd(), ".quran-cache");
 const EDITIONS = ["quran-uthmani", "en.sahih", "ar.muyassar", "fr.hamidullah", "id.indonesian", "es.cortes"];
 const TOTAL_AYAHS = 6236;
 
-async function fetchEdition(edition) {
+/** Only what the integrity check reads; the payload is cached untouched. */
+type QuranPayload = { data?: { surahs?: { ayahs: unknown[] }[] } };
+
+async function fetchEdition(edition: string): Promise<QuranPayload> {
   const res = await fetch(`${API}/${edition}`);
   if (!res.ok) throw new Error(`${edition}: HTTP ${res.status}`);
-  const json = await res.json();
+  const json = (await res.json()) as QuranPayload | null;
   const count = json?.data?.surahs?.reduce((n, s) => n + s.ayahs.length, 0) ?? 0;
-  if (count !== TOTAL_AYAHS) {
+  if (!json || count !== TOTAL_AYAHS) {
     throw new Error(`${edition}: expected ${TOTAL_AYAHS} ayahs, got ${count}`);
   }
   return json;

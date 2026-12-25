@@ -26,6 +26,20 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
+type QuranEdition = {
+  data: { surahs: { number: number; ayahs: { numberInSurah: number; text: string }[] }[] };
+};
+
+export type Verse = {
+  surah: number;
+  ayah: number;
+  text: string;
+  /** `stem` of each word, in order. */
+  stems: string[];
+};
+
+export type NameRow = { n: number; arabic: string; translit: string; slug: string };
+
 // Spelled out in escapes rather than glyphs: written as a literal range the
 // class swallows the Arabic letters too. Same trap lib/arabic.ts documents.
 const NOISE = /[﻿ـ]/g;
@@ -41,7 +55,7 @@ const ARTICLE = /^ا[َُِْ]?ل[َُِْ]?/;
 const FINAL = /[َُِْ]$/;
 
 /** Reduce a word to the form two spellings of the same name share. */
-export function stem(word) {
+export function stem(word: string): string {
   let w = word.replace(NOISE, "").replace(DROP, "").replace(ALEF_FORMS, "ا");
 
   // Particles before the article, so وَبِٱلْحَقِّ sheds both.
@@ -68,17 +82,17 @@ export function stem(word) {
  * The final ya is optional because the mushaf drops it where the name keeps
  * it — الْمُتَعَالِ in 13:9 for الْمُتَعَالِي — while everything before it
  * must match exactly. */
-export function sameStem(a, b) {
+export function sameStem(a: string, b: string): boolean {
   if (a === b) return true;
   // Dropping the ya exposes the vowel that carried it, so both must go.
-  const trim = (s) => s.replace(/ي$/, "").replace(FINAL, "");
+  const trim = (s: string) => s.replace(/ي$/, "").replace(FINAL, "");
   return trim(a) === trim(b);
 }
 
 /** Consonants only, with nothing stripped from the front — the basmala test
  * needs this rather than `stem`, which would read the ب of بِسْمِ as a
  * preposition and leave سم. */
-export function skeleton(word) {
+export function skeleton(word: string): string {
   return word
     .replace(NOISE, "")
     .replace(DROP, "")
@@ -88,18 +102,18 @@ export function skeleton(word) {
 
 /** Outside Al-Fatiha this edition prefixes the basmala to verse 1, which
  * would otherwise report Ar-Rahman and Ar-Rahim in 112 surah openings. */
-function stripBasmala(text, surah, ayah) {
+function stripBasmala(text: string, surah: number, ayah: number): string {
   if (ayah !== 1 || surah === 1) return text;
   const words = text.replace(NOISE, "").trim().split(/\s+/);
   return skeleton(words[0] ?? "") === "بسم" ? words.slice(4).join(" ") : text;
 }
 
-export async function loadVerses() {
+export async function loadVerses(): Promise<Verse[]> {
   const file = join(process.cwd(), ".quran-cache", "quran-uthmani.json");
   const raw = await readFile(file, "utf8").catch(() => {
-    throw new Error("Run `node scripts/fetch-quran.mjs` first — this reads .quran-cache/.");
+    throw new Error("Run `node scripts/fetch-quran.ts` first — this reads .quran-cache/.");
   });
-  const quran = JSON.parse(raw);
+  const quran = JSON.parse(raw) as QuranEdition;
   return quran.data.surahs.flatMap((s) =>
     s.ayahs.map((a) => {
       const text = stripBasmala(a.text, s.number, a.numberInSurah);
@@ -115,10 +129,10 @@ export async function loadVerses() {
 }
 
 /** Load a translation edition, keyed "surah:ayah". */
-export async function loadTranslation(edition) {
+export async function loadTranslation(edition: string): Promise<Map<string, string>> {
   const file = join(process.cwd(), ".quran-cache", `${edition}.json`);
-  const quran = JSON.parse(await readFile(file, "utf8"));
-  const map = new Map();
+  const quran = JSON.parse(await readFile(file, "utf8")) as QuranEdition;
+  const map = new Map<string, string>();
   for (const s of quran.data.surahs) {
     for (const a of s.ayahs) map.set(`${s.number}:${a.numberInSurah}`, a.text);
   }
@@ -129,7 +143,7 @@ export async function loadTranslation(edition) {
  *
  * Multi-word names ("مالك الملك") are matched as a phrase — those words only
  * mean the Name when they appear together. */
-export function verseHasName(verse, nameArabic) {
+export function verseHasName(verse: Verse, nameArabic: string): boolean {
   const parts = nameArabic.trim().split(/\s+/);
   if (parts.length > 1) {
     return verse.stems.join(" ").includes(parts.map(stem).join(" "));
@@ -140,12 +154,12 @@ export function verseHasName(verse, nameArabic) {
 
 /** Every verse containing the name — the pool curation chooses from, and the
  * occurrence count a page reports. */
-export function occurrences(verses, nameArabic) {
+export function occurrences(verses: Verse[], nameArabic: string): Verse[] {
   return verses.filter((v) => verseHasName(v, nameArabic));
 }
 
 /** Read the names table straight out of lib/names.ts. */
-export async function loadNames() {
+export async function loadNames(): Promise<NameRow[]> {
   const src = await readFile(join(process.cwd(), "lib", "names.ts"), "utf8");
   const rows = [...src.matchAll(/arabic: "([^"]+)", transliteration: "([^"]+)", slug: "([^"]+)"/g)];
   if (rows.length !== 99) throw new Error(`expected 99 names in lib/names.ts, matched ${rows.length}`);

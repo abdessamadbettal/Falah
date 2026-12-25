@@ -22,6 +22,6 @@ export const cityPath = (country: string, city: string) => `${PRAYER_PATH}/${cou
  * Deliberately a hand-maintained constant, for the reason CONTENT_REVISION
  * spells out: a lastmod that is always "now" across 23,700 URLs teaches
  * Google to ignore the site's lastmod everywhere, including where it is true.
- * `node scripts/fetch-cities.mjs` prints a content hash to tell you whether a
+ * `node scripts/fetch-cities.ts` prints a content hash to tell you whether a
  * refresh of the GeoNames dump actually moved anything. */
 export const PLACES_REVISION = "2026-08-03";

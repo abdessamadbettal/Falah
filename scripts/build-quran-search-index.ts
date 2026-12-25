@@ -9,25 +9,32 @@
  * stripped at search time (lib/quran-search.ts), so this index is a faithful
  * copy of the source and regenerating it never changes how text is matched.
  *
- * Reads the cached edition that scripts/fetch-quran.mjs downloads into
+ * Reads the cached edition that scripts/fetch-quran.ts downloads into
  * .quran-cache/ (predev and prebuild run fetch first, so it is always
  * present by the time this runs). Fails loudly on any count other than
  * 6,236: an index that silently dropped a verse would orphan that ayah from
  * search.
  *
- *   node scripts/build-quran-search-index.mjs
+ *   node scripts/build-quran-search-index.ts
  */
 
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import type { SearchRow } from "../lib/quran-search.ts";
 
 const CACHE = join(process.cwd(), ".quran-cache", "quran-uthmani.json");
 const OUT = join(process.cwd(), "public", "quran-search-index.json");
 const TOTAL_AYAHS = 6236;
 
-const { data } = JSON.parse(await readFile(CACHE, "utf8"));
+type QuranEdition = {
+  data: {
+    surahs: { number: number; ayahs: { number: number; numberInSurah: number; text: string }[] }[];
+  };
+};
 
-const rows = [];
+const { data } = JSON.parse(await readFile(CACHE, "utf8")) as QuranEdition;
+
+const rows: SearchRow[] = [];
 let expected = 1;
 for (const surah of data.surahs) {
   for (const ayah of surah.ayahs) {

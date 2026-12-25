@@ -13,7 +13,7 @@ import { TOTAL_AYAHS } from "./quran-meta";
 
 const API = "https://api.alquran.cloud/v1";
 const ARABIC_EDITION = "quran-uthmani";
-/** Filled by `npm run prebuild` (scripts/fetch-quran.mjs). */
+/** Filled by `npm run prebuild` (scripts/fetch-quran.ts). */
 const CACHE_DIR = join(process.cwd(), ".quran-cache");
 
 export type BuiltAyah = {
@@ -103,7 +103,7 @@ async function build(locale: Locale): Promise<QuranText> {
     throw new Error(
       `Quran build data: could not load "${ARABIC_EDITION}". The Quran routes are ` +
         `prerendered, so the build needs .quran-cache/ populated — run ` +
-        `"node scripts/fetch-quran.mjs" (npm does this for you as prebuild).`,
+        `"node scripts/fetch-quran.ts" (npm does this for you as prebuild).`,
     );
   }
   // A missing translation is survivable — the Arabic still stands on its own.

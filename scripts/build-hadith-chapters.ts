@@ -15,7 +15,7 @@
  * The script fails loudly if their chapter numbering disagrees, because a
  * silent mismatch would attach the wrong Arabic name to a chapter of hadith.
  *
- *   node scripts/build-hadith-chapters.mjs
+ *   node scripts/build-hadith-chapters.ts
  */
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -29,7 +29,12 @@ const TMP = join(process.cwd(), ".hadith-cache", "_titles");
 /** key = the id used in URLs and in .hadith-cache; baset = the file that
  * carries the Arabic titles. The three "forty" collections are a single
  * chapter each, so their title is written by hand rather than scraped. */
-const SOURCES = [
+type Source = { key: string } & (
+  | { baset: string; single?: undefined }
+  | { single: { ar: string; en: string } }
+);
+
+const SOURCES: Source[] = [
   { key: "bukhari", baset: "the_9_books/bukhari.json" },
   { key: "muslim", baset: "the_9_books/muslim.json" },
   { key: "abudawud", baset: "the_9_books/abudawud.json" },
@@ -42,7 +47,11 @@ const SOURCES = [
   { key: "dehlawi", single: { ar: "الأربعون للشاه ولي الله الدهلوي", en: "The Forty Hadith" } },
 ];
 
-async function cached(name, url) {
+/** The parts of each upstream payload this script reads. */
+type Edition = { metadata: { sections: Record<string, string> } };
+type BasetBook = { chapters: { english: string; arabic: string }[] };
+
+async function cached<T>(name: string, url: string): Promise<T> {
   const file = join(TMP, name);
   try {
     return JSON.parse(await readFile(file, "utf8"));
@@ -61,7 +70,7 @@ async function cached(name, url) {
  * a real, titled opening book that AhmedBaset's chapter list starts after:
  * Sahih Muslim's muqaddimah (92 hadiths) and Ibn Majah's opening book on the
  * Sunnah (266). Skipping them would drop 358 hadiths off the site entirely. */
-const MISSING_ARABIC = {
+const MISSING_ARABIC: Record<string, Record<number, string> | undefined> = {
   muslim: { 0: "المقدمة" },
   ibnmajah: { 0: "كتاب السنة" },
 };
@@ -70,14 +79,14 @@ const MISSING_ARABIC = {
  * a single-section slice. Only the former is used here. Section 0 is usually
  * an empty-titled placeholder, but in two collections it is a genuine book —
  * so include it whenever it actually carries a title. */
-function fawazSections(edition) {
+function fawazSections(edition: Edition): { n: number; en: string }[] {
   return Object.entries(edition.metadata.sections)
     .filter(([, title]) => title)
     .map(([n, title]) => ({ n: Number(n), en: title }))
     .sort((a, b) => a.n - b.n);
 }
 
-const escape = (s) => s.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+const escape = (s: string) => s.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 
 /**
  * The URL segment for a kitab: "Ablutions (Wudu')" -> "ablutions-wudu".
@@ -90,7 +99,7 @@ const escape = (s) => s.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
  * "book-of-purification"): it carries no query intent and costs six
  * characters in every one of these URLs.
  */
-function slugify(title) {
+function slugify(title: string): string {
   return title
     .normalize("NFKD")
     // Spelled as escapes, not literal glyphs — see the note in lib/arabic.ts
@@ -105,7 +114,7 @@ function slugify(title) {
 
 /** Long titles are cut on a word boundary — "The Book of Fighting [The
  * Prohibition of Bloodshed]" is a URL nobody should have to read in full. */
-function cap(slug, max = 60) {
+function cap(slug: string, max = 60): string {
   if (slug.length <= max) return slug;
   const cut = slug.lastIndexOf("-", max);
   return slug.slice(0, cut > 20 ? cut : max).replace(/-+$/, "");
@@ -113,24 +122,24 @@ function cap(slug, max = 60) {
 /** The two datasets differ in incidental whitespace ("The Book of Prayers "
  * vs "The Book of Prayers"). Compare on the words alone so only a real
  * disagreement about *which* chapter this is trips the guard. */
-const squash = (s) => s.replace(/\s+/g, " ").trim().toLowerCase();
+const squash = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
 
 await mkdir(TMP, { recursive: true });
 
-const blocks = [];
+const blocks: string[] = [];
 for (const src of SOURCES) {
   console.log(src.key);
-  const edition = await cached(`eng-${src.key}.json`, `${FAWAZ}/eng-${src.key}.min.json`);
+  const edition = await cached<Edition>(`eng-${src.key}.json`, `${FAWAZ}/eng-${src.key}.min.json`);
   const sections = fawazSections(edition);
 
-  let rows;
+  let rows: { n: number; ar: string; en: string }[];
   if (src.single) {
     if (sections.length !== 1) {
       throw new Error(`${src.key}: expected one section, found ${sections.length}`);
     }
     rows = [{ n: sections[0].n, ar: src.single.ar, en: src.single.en }];
   } else {
-    const baset = await cached(`baset-${src.key}.json`, `${BASET}/${src.baset}`);
+    const baset = await cached<BasetBook>(`baset-${src.key}.json`, `${BASET}/${src.baset}`);
 
     // Pair on the English title, not on the chapter id. The two datasets
     // agree on *which* books a collection contains but not always on how they
@@ -138,7 +147,7 @@ for (const src of SOURCES) {
     // at 35 and pushes everything after it along by one. fawazahmed0's
     // numbering is the one our texts and URLs use, so it wins; Baset is
     // consulted only for the Arabic name of a chapter we already identified.
-    const arabicByTitle = new Map();
+    const arabicByTitle = new Map<string, string>();
     for (const c of baset.chapters) {
       const key = squash(c.english);
       const arabic = c.arabic.replace(/\s+/g, " ").trim();
@@ -165,22 +174,23 @@ for (const src of SOURCES) {
   // fighting over one page. Two chapters that reduce to the same slug get the
   // chapter number appended — deterministic, so the URL is stable across
   // regenerations rather than depending on iteration order.
-  const seen = new Map();
-  for (const r of rows) {
+  const seen = new Map<string, number>();
+  const titled = rows.map((r) => {
     const base = cap(slugify(r.en)) || `book-${r.n}`;
     const taken = seen.get(base);
-    r.slug = taken === undefined ? base : `${base}-${r.n}`;
+    const slug = taken === undefined ? base : `${base}-${r.n}`;
     if (taken === undefined) seen.set(base, r.n);
-    else console.log(`  ! "${r.en}" collides with chapter ${taken} — slug "${r.slug}"`);
-  }
-  const dupes = new Set();
-  for (const r of rows) {
+    else console.log(`  ! "${r.en}" collides with chapter ${taken} — slug "${slug}"`);
+    return { ...r, slug };
+  });
+  const dupes = new Set<string>();
+  for (const r of titled) {
     if (dupes.has(r.slug)) throw new Error(`${src.key}: duplicate slug "${r.slug}"`);
     dupes.add(r.slug);
   }
 
-  console.log(`  ${rows.length} chapters verified`);
-  const lines = rows.map(
+  console.log(`  ${titled.length} chapters verified`);
+  const lines = titled.map(
     (r) => `  [${r.n}, "${escape(r.ar)}", "${escape(r.en)}", "${r.slug}"],`,
   );
   blocks.push(`  ${src.key}: [\n${lines.map((l) => `  ${l}`).join("\n")}\n  ],`);
@@ -188,7 +198,7 @@ for (const src of SOURCES) {
 
 const out = `/** Chapter (kitab) titles for every hadith collection Falah publishes.
  *
- * GENERATED — do not edit by hand. Run \`node scripts/build-hadith-chapters.mjs\`
+ * GENERATED — do not edit by hand. Run \`node scripts/build-hadith-chapters.ts\`
  * to rebuild, which re-verifies the numbering against both upstream datasets.
  *
  * Committed rather than fetched for the same reason lib/quran-meta.ts is:

@@ -10,7 +10,7 @@
  * where each locale is:
  *   { "summary": "...", "sections": [{ "h": "...", "p": ["...", "..."] }] }
  *
- *   node scripts/write-name-content.mjs < batch.json
+ *   node scripts/write-name-content.ts < batch.json
  */
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -19,12 +19,14 @@ import { join } from "node:path";
 const LOCALES = ["en", "fr", "ar"];
 const ROOT = join(process.cwd(), "content", "names");
 
-const chunks = [];
-for await (const chunk of process.stdin) chunks.push(chunk);
-const batch = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+type LocaleDoc = { summary?: string; sections?: { h: string; p?: string[] }[] };
+type Batch = Record<string, Record<string, LocaleDoc | undefined>>;
 
-// Read the slugs out of lib/names.ts rather than importing it: this is a
-// plain node script and lib/names.ts is TypeScript.
+const chunks: Buffer[] = [];
+for await (const chunk of process.stdin) chunks.push(chunk);
+const batch = JSON.parse(Buffer.concat(chunks).toString("utf8")) as Batch;
+
+// Read the slugs out of the source text, the way lib-name-match.ts does.
 const src = await readFile(join(process.cwd(), "lib", "names.ts"), "utf8");
 const known = new Set([...src.matchAll(/slug: "([^"]+)"/g)].map((m) => m[1]));
 if (known.size !== 99) throw new Error(`expected 99 slugs, found ${known.size}`);

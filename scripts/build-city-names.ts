@@ -15,9 +15,9 @@
  * neighbourhood or a transliteration. alternateNamesV2 has the language tag
  * and the isPreferredName flag, which is the whole reason for the 200 MB.
  *
- * Run scripts/fetch-cities.mjs first — this reads its city selection.
+ * Run scripts/fetch-cities.ts first — this reads its city selection.
  *
- *   node scripts/build-city-names.mjs
+ *   node scripts/build-city-names.ts
  */
 
 import { createReadStream } from "node:fs";
@@ -25,6 +25,7 @@ import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
 import { join } from "node:path";
 import { createInflateRaw } from "node:zlib";
+import type { City } from "../lib/places.ts";
 
 const URL_V2 = "https://download.geonames.org/export/dump/alternateNamesV2.zip";
 const DIR = join(process.cwd(), ".cities-cache");
@@ -43,9 +44,9 @@ const COLUMNS = {
 
 const places = JSON.parse(
   await readFile(join(DIR, "places.json"), "utf8").catch(() => {
-    throw new Error("Run `node scripts/fetch-cities.mjs` first — this needs its city list.");
+    throw new Error("Run `node scripts/fetch-cities.ts` first — this needs its city list.");
   }),
-);
+) as { cities: City[] };
 
 /** geonameId → the Latin name the page already shows. A localized name equal
  * to it is not worth 40 bytes in every build's bundle. */
@@ -66,7 +67,7 @@ if (!(await stat(ARCHIVE).catch(() => null))) {
 /** Byte range of one member's deflate stream, read from the zip's central
  * directory. The file is far too large to inflate into a Buffer, so only its
  * offsets are resolved here and the data itself is streamed. */
-async function locate(path, wantedName) {
+async function locate(path: string, wantedName: string): Promise<{ start: number; end: number }> {
   // The end-of-central-directory record is in the last 64 KB at worst.
   const { size } = await stat(path);
   const tailStart = Math.max(0, size - 65_557);
@@ -99,11 +100,11 @@ async function locate(path, wantedName) {
   throw new Error(`zip: ${wantedName} not found`);
 }
 
-function readBytes(path, start, end) {
-  const chunks = [];
+function readBytes(path: string, start: number, end: number): Promise<Buffer> {
+  const chunks: Buffer[] = [];
   return new Promise((resolve, reject) => {
     createReadStream(path, { start, end })
-      .on("data", (c) => chunks.push(c))
+      .on("data", (c) => chunks.push(Buffer.from(c)))
       .on("end", () => resolve(Buffer.concat(chunks)))
       .on("error", reject);
   });
@@ -112,13 +113,13 @@ function readBytes(path, start, end) {
 /** How good a candidate is, higher wins. GeoNames lists several names per
  * language; the flags are the only way to tell today's official name from a
  * historic one ("Constantinople"), a nickname, or a rough transliteration. */
-function score(row) {
+function score(row: string[]): number {
   if (row[COLUMNS.historic] === "1") return -1;
   if (row[COLUMNS.colloquial] === "1") return -1;
   return (row[COLUMNS.preferred] === "1" ? 4 : 0) + (row[COLUMNS.short] === "1" ? 1 : 0);
 }
 
-const best = new Map();
+const best = new Map<string, { rank: number; name: string }>();
 let scanned = 0;
 
 const { start, end } = await locate(ARCHIVE, MEMBER);
@@ -155,7 +156,7 @@ console.log(`names: scanned ${scanned.toLocaleString("en-US")} rows`);
 
 // ------------------------------------------------------------------ output
 
-const out = {};
+const out: Record<string, Record<string, string>> = {};
 for (const [key, { name }] of best) {
   const [id, language] = key.split(":");
   (out[id] ??= {})[language] = name;

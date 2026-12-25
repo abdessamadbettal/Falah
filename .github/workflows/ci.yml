@@ -42,7 +42,7 @@ jobs:
             .quran-cache
             .hadith-cache
             .cities-cache
-          key: datasets-${{ hashFiles('scripts/fetch-*.mjs', 'scripts/build-hadith-chapters.mjs') }}
+          key: datasets-${{ hashFiles('scripts/fetch-*.ts', 'scripts/build-hadith-chapters.ts') }}
 
       - name: Cache Next.js build
         uses: actions/cache@v4
