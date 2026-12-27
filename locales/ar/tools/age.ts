@@ -17,8 +17,10 @@ export const age: typeof en = {
   shorterYear: "السنة الهجرية أقصر بنحو 11 يومًا، لذا يسبق عمرك الهجري عمرك الميلادي.",
   nextBirthday: "عيد الميلاد الهجري القادم",
   todayBirthday: "اليوم — عيد ميلاد هجري سعيد!",
-  inDays: (date: string, days: number) => `${date} · بعد ${days} يومًا`,
-  hijriYears: (n: number) => `${n} سنة هجرية`,
+  inDays: (date: string, days: number) =>
+    `${date} · بعد ${days === 1 ? "يوم واحد" : days === 2 ? "يومين" : days <= 10 ? `${days} أيام` : `${days} يومًا`}`,
+  hijriYears: (n: number) =>
+    n === 1 ? "سنة هجرية واحدة" : n === 2 ? "سنتان هجريتان" : n <= 10 ? `${n} سنوات هجرية` : `${n} سنة هجرية`,
   milestones: [
     "قرابة سن البلوغ الشرعي في كثير من المذاهب",
     "السن التي نزل فيها الوحي على النبي ﷺ",

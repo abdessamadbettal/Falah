@@ -16,7 +16,8 @@ export const ramadan: typeof en = {
   expected: "البداية المتوقعة",
   mubarak: "رمضان مبارك",
   dayX: (d: number) => `اليوم ${d}`,
-  remain: (year: number, d: number) => `من رمضان ${year}هـ · بقي ${d} يومًا`,
+  remain: (year: number, d: number) =>
+    `من رمضان ${year}هـ · بقي ${d === 1 ? "يوم واحد" : d === 2 ? "يومان" : d >= 3 && d <= 10 ? `${d} أيام` : `${d} يومًا`}`,
   companion: "رفيقك اليومي",
   tips: [
     "ينتهي السحور عند الفجر ويكون الإفطار عند المغرب — راجع مواقيت مدينتك بدقة.",
