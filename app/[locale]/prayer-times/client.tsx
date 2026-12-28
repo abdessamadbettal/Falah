@@ -18,11 +18,12 @@ import {
   ToolShell,
   useMounted,
 } from "@/components/ui";
-import { nextPrayer, praySequence } from "@/lib/prayer-board";
+import { dayFromIso, nextPrayer, praySequence } from "@/lib/prayer-board";
 import {
   ASR_RULES,
   type AsrRule,
   dayTimes,
+  isoOf,
   METHOD_KEYS,
   type MethodKey,
   PRAYER_AR,
@@ -237,15 +238,18 @@ export default function PrayerTimesClient({ children }: { children?: React.React
     };
   }, [restored, persisted, onLine, detectRun]);
 
+  // The reader's calendar day. It moves once a day while `now` moves every
+  // second, so the times below are rebuilt at midnight and not on each tick.
+  const day = mounted ? isoOf(new Date(now)) : null;
+
   // Today's times, and the prayer sequence from yesterday's Isha to
   // tomorrow's Fajr so the countdown keeps working across midnight. Shared
   // with the city pages (lib/prayer-board.ts), so the two never disagree.
   const data = useMemo(() => {
-    if (!mounted) return null;
-    const at = new Date();
-    const day = new Date(at.getFullYear(), at.getMonth(), at.getDate());
-    return { today: dayTimes(place, day, settings), seq: praySequence(place, settings, day) };
-  }, [mounted, place, settings]);
+    if (day === null) return null;
+    const date = dayFromIso(day);
+    return { today: dayTimes(place, date, settings), seq: praySequence(place, settings, date) };
+  }, [day, place, settings]);
 
   const next = data ? nextPrayer(data.seq, now) : null;
   const live = next ? { nextKey: next.key, nextTime: next.at, progress: next.progress } : null;
