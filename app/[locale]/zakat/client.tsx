@@ -34,6 +34,9 @@ function num(v: string) {
   return Number.isFinite(n) && n >= 0 ? n : 0;
 }
 
+const DEFAULT_CURRENCY = "USD";
+
+/** Offline fallbacks. The two metal prices are in DEFAULT_CURRENCY only. */
 const DEFAULTS = {
   cash: "",
   goldGrams: "",
@@ -78,7 +81,7 @@ export default function ZakatClient({ article }: { article: ToolArticle }) {
   const d = useDict();
   const t = d.tools.zakat;
   const reduce = useReducedMotion();
-  const [currency, setCurrency] = useState("USD");
+  const [currency, setCurrency] = useState(DEFAULT_CURRENCY);
   const [cash, setCash] = useState(DEFAULTS.cash);
   const [goldGrams, setGoldGrams] = useState(DEFAULTS.goldGrams);
   const [goldPrice, setGoldPrice] = useState(DEFAULTS.goldPrice);
@@ -113,7 +116,8 @@ export default function ZakatClient({ article }: { article: ToolArticle }) {
   // Prime the metal prices with live rates on load, and again when the
   // currency changes — the hardcoded DEFAULTS are only an offline fallback,
   // not a number anyone should unknowingly compute their zakat against. A
-  // failed fetch quietly keeps the fallback (no banner for a passive load).
+  // failed fetch quietly keeps the USD fallback (no banner for a passive load);
+  // no other currency has a fallback, so there the failure is shown.
   useEffect(() => {
     let cancelled = false;
     fetchMetalRates(currency)
@@ -123,11 +127,25 @@ export default function ZakatClient({ article }: { article: ToolArticle }) {
         setSilverPrice(silver);
         setLastFetched(new Date());
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!cancelled && currency !== DEFAULT_CURRENCY) setFetchError(t.errorFetching);
+      });
     return () => {
       cancelled = true;
     };
-  }, [currency]);
+  }, [currency, t]);
+
+  /** A price only means something in its own currency, so the old ones must not
+   * survive the switch: 1.20 USD per gram read as 1.20 IDR puts the nisab at a
+   * few cents, and shows zakat as due on almost nothing. */
+  function changeCurrency(next: string) {
+    const hasFallback = next === DEFAULT_CURRENCY;
+    setCurrency(next);
+    setGoldPrice(hasFallback ? DEFAULTS.goldPrice : "");
+    setSilverPrice(hasFallback ? DEFAULTS.silverPrice : "");
+    setLastFetched(null);
+    setFetchError("");
+  }
 
   const [logs, setLogs] = useState<ZakatLogEntry[]>(() => {
     if (typeof window === "undefined") return [];
@@ -231,10 +249,7 @@ export default function ZakatClient({ article }: { article: ToolArticle }) {
               <Field label={t.currency}>
                 <div className="flex gap-2">
                   <div className="flex-1">
-                    <Select value={currency} onChange={(e) => {
-                      setCurrency(e.target.value);
-                      setLastFetched(null);
-                    }}>
+                    <Select value={currency} onChange={(e) => changeCurrency(e.target.value)}>
                       {COMMON_CURRENCIES.map((c) => (
                         <option key={c} value={c}>{c}</option>
                       ))}
@@ -374,7 +389,9 @@ export default function ZakatClient({ article }: { article: ToolArticle }) {
                   </motion.p>
                 </>
               ) : (
-                <p className={`text-sm leading-relaxed ${mutedCls}`}>{t.belowNisab}</p>
+                <p className={`text-sm leading-relaxed ${mutedCls}`}>
+                  {nisab > 0 ? t.belowNisab : t.goldPriceHint}
+                </p>
               )}
             </div>
 
